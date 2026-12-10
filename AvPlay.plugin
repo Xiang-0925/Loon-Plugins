@@ -1,0 +1,28 @@
+#!name = AvPlay 横幅广告屏蔽
+#!desc = 屏蔽 AvPlay 全部广告：首页轮播横幅（xuxian-*，15 张）+ 视频详情页 PikPak/飞鸟下载器推广
+#!author = nono
+#!homepage = https://www.javrocket.top
+#!system = ios
+
+# 抓包 693（2026-12-03，AvPlay，配置版本 2.3.1）：
+# 首页轮播横幅（截图 1/15、3/15）不是 App 自带接口下发的，而是
+# GET www.javrocket.top/avplayground_config.json 里 ads.data 的 15 条
+# xuxian-* 广告（图床 2img.net / i.ibb.co，链接是各色站跳转域名）。
+# 其中截图两张已核对原图一致：
+#   暗网禁区（xuxian-78909，anwang-banner.jpg）
+#   Pornhub（xuxian-127213，pornhub-banner.gif）
+# placements 里 homeRecommend / huangGuoHome / appScreen / articleDetail
+# 用的都是 "xuxian-" 前缀匹配；avDetailMagnet 用 pikpak、feiniao，
+# magnetOperation 用 feiniao。
+# 2026-12-03 用户要求详情页推广也一起清掉，改为直接清空整个 ads.data：
+# 轮播 15 张 + PikPak / 飞鸟下载器 + 黄果短剧（1i8qtFWr）全没。
+# 注意：配置文件还带版本号和各数据源地址（javdb/javlib/javmenu/xchina/
+# missav/黄果），只改 ads.data、不动其他字段，不影响正片数据。
+
+[Rule]
+
+[Rewrite]
+^https://www\.javrocket\.top/avplayground_config\.json response-body-json-jq '.ads.data = []'
+
+[MITM]
+hostname = www.javrocket.top
