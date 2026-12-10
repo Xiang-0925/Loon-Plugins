@@ -1,0 +1,30 @@
+#!name=厦航去广告
+#!desc=厦门航空 App：去开屏广告 + 首页顶部轮播 + 旅行时空/厦航商城/精彩厦航三个板块（抓包 920 验证，2026-12-10）
+#!author=@nono
+#!loon_version = 3.5.4
+
+# 来源（抓包 920，厦门航空，约 32 秒）：
+# - 开屏广告 = csapi-2a.xiamenair.cn/mobile-starter/StartAD/getStartAD
+#   回包 title“融通两岸，一鹭同行”，adSource 是开屏图 f178bdab…（cstatic 静态图 422KB）
+# - 首页三个板块 = csapi-2a.xiamenair.cn/mobile-starter/fwdt/getMainPageInfo
+#   result[0] 精彩厦航（bannerList 3 条：Skycare/生活无界赚分计划/宠物进客舱 + productList 6 条：积分兑好物/白鹭电影FAN卡/自营好物/美团购物/一飞即升/宠物进客舱）
+#   result[1] 旅行时空（大横幅 新加坡5天4晚 + productList 6 条：奔赴秋野/秋假启航/澳洲旅游/澳洲系列/秋假东南亚/欧洲系列）
+#   result[2] 厦航商城（大横幅 酱酒年终大促 + productList 4 条：酱酒/茉莉花茶/大红袍/葡萄酒）
+# - 首页顶部轮播（10 张，国网积分兑白鹭积分开头）= findOutBannerController/getfindOutBannerDetailByPosList 的 HomePage 列表（10 条）
+# - 右侧悬浮的“在线客服”“免税预订”在任何回包里都没有，是 App 原生写死的，网络规则藏不了
+# 做法：三条 jq 全部清成空，不用 REJECT（REJECT 可能让 App 读缓存旧数据；空回包就是“没有内容”）
+
+[Rewrite]
+# 开屏广告：配置清成空对象，App 拿不到广告就不显示开屏
+^https://csapi-2a\.xiamenair\.cn/mobile-starter/StartAD/getStartAD response-body-json-jq '.result = {}'
+# 首页三个板块：整个列表清成空（旅行时空、厦航商城、精彩厦航一起消失）
+^https://csapi-2a\.xiamenair\.cn/mobile-starter/fwdt/getMainPageInfo response-body-json-jq '.result = []'
+# 首页顶部轮播：整个 result 清成空对象。原来只清 HomePage 列表会留一个“数据加载中...”占位卡（那几个字是 App 写死的，不在任何回包里），
+# 空列表让 App 以为还在加载；直接不给轮播配置，App 应该整个不显示轮播。
+^https://csapi-2a\.xiamenair\.cn/mobile-starter/findOutBannerController/getfindOutBannerDetailByPosList response-body-json-jq '.result = {}'
+# 中秋博饼横幅（米色条）：来源是消息分类接口 general/notice/columnsByClientId，
+# 其中 classId 05“优惠信息”的 latestMsgTitle 就是“厦航中秋博饼火热开启！”。只清这一条的标题和未读数，其他分类（会员/系统公告等）不动，消息中心照常用。
+^https://csapi-2a\.xiamenair\.cn/general/notice/columnsByClientId response-body-json-jq '.result |= map(if .classId == "05" then .latestMsgTitle = "" | .unReadMsgCount = 0 else . end)'
+
+[Mitm]
+hostname = csapi-2a.xiamenair.cn
