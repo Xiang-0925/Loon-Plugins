@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:,">
+  <title>Loon 插件一键安装</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --fg: #1f2328;
+      --sub: #59636e;
+      --border: #d8dee4;
+      --accent: #0969da;
+      --btn-soft: rgba(9, 105, 218, 0.08);
+      --btn-soft-active: rgba(9, 105, 218, 0.16);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --card: #161b22;
+        --fg: #e6edf3;
+        --sub: #8b949e;
+        --border: #30363d;
+        --accent: #2f81f7;
+        --btn-soft: rgba(47, 129, 247, 0.14);
+        --btn-soft-active: rgba(47, 129, 247, 0.24);
+      }
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 28px 16px 40px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      letter-spacing: 0;
+    }
+    h2 {
+      margin: 28px 0 8px;
+      font-size: 20px;
+      letter-spacing: 0;
+    }
+    p {
+      margin: 10px 0;
+      color: var(--sub);
+    }
+    .repo {
+      margin: 0 0 14px;
+      font-size: 14px;
+      word-break: break-all;
+    }
+    .repo a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .repo a:hover {
+      text-decoration: underline;
+    }
+    .module {
+      margin: 12px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+    }
+    .module h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      letter-spacing: 0;
+    }
+    .module p {
+      margin: 0 0 12px;
+      font-size: 14px;
+    }
+    .module .file {
+      margin: -4px 0 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      word-break: break-all;
+    }
+    .button {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      justify-content: center;
+      margin: 0 8px 8px 0;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      color: #fff;
+      background: var(--accent);
+      text-decoration: none;
+      font: inherit;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .button:active {
+      opacity: 0.85;
+    }
+    .button.soft {
+      border-color: transparent;
+      color: var(--accent);
+      background: var(--btn-soft);
+    }
+    .button.soft:active {
+      background: var(--btn-soft-active);
+      opacity: 1;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: 42%;
+      z-index: 200;
+      transform: translateX(-50%);
+      display: none;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.82);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .toast.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Loon-Plugins</h1>
+    <p>启用前请先安装并信任 MitM 证书，开启 HTTPS 解密。导入后把插件里 [Mitm] 的域名补进主配置的 hostname 行（每张卡片上有复制按钮），重启 Loon，再杀掉对应 App 重开。</p>
+    <p>装新版前先删掉旧版再导入，避免重复规则。导入后广告还在，多半是 App 缓存，清缓存或重装后再看。</p>
+
+    <h2>去广告与精简插件</h2>
+    <p class="repo">仓库地址：<a href="https://github.com/Xiang-0925/Loon-Plugins">https://github.com/Xiang-0925/Loon-Plugins</a></p>
+
+    <section class="module">
+      <h3>厦门航空</h3>
+      <p>去开屏广告、首页顶部轮播和「精彩厦航 / 旅行时空 / 厦航商城」三个板块，消息页的促销条也一并清掉。右侧悬浮客服是 App 写死的，藏不了。</p>
+      <p class="file">xiamenair-hide.plugin</p>
+      <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FXiang-0925%2FLoon-Plugins%2Fmain%2Fxiamenair-hide.plugin">导入 Loon</a>
+      <button type="button" class="button soft" data-copy="https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/xiamenair-hide.plugin" data-toast="已复制订阅地址">复制订阅地址</button>
+      <button type="button" class="button soft" data-copy="csapi-2a.xiamenair.cn" data-toast="已复制 MitM 域名">复制 MitM 域名</button>
+    </section>
+
+    <section class="module">
+      <h3>同程旅行</h3>
+      <p>去广告，精简酒店、机票、火车票首页；机票预订页的出行服务搭售和出行小知识也清掉。</p>
+      <p class="file">tongcheng-ads-block.plugin</p>
+      <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FXiang-0925%2FLoon-Plugins%2Fmain%2Ftongcheng-ads-block.plugin">导入 Loon</a>
+      <button type="button" class="button soft" data-copy="https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/tongcheng-ads-block.plugin" data-toast="已复制订阅地址">复制订阅地址</button>
+      <button type="button" class="button soft" data-copy="wx.17u.cn, tcmobileapi.17usoft.com, m.17u.cn, quic-tcmapi.elong.com, tcmapiali.elong.com, tcmapitxy.elong.com, tcmapiidc1.elong.com, tcmapi.elong.com, app.ly.com, m.ly.com" data-toast="已复制 MitM 域名">复制 MitM 域名</button>
+    </section>
+
+    <section class="module">
+      <h3>航旅纵横</h3>
+      <p>拦动态页的热门 / 风景 / 盘旋 / 延误 / 准点榜和经验页，只拦榜单回包，航班查询照常。底部「经验」按钮是 App 写死的，按钮还在，点进去是空的。</p>
+      <p class="file">umetrip-hide.plugin</p>
+      <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FXiang-0925%2FLoon-Plugins%2Fmain%2Fumetrip-hide.plugin">导入 Loon</a>
+      <button type="button" class="button soft" data-copy="https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/umetrip-hide.plugin" data-toast="已复制订阅地址">复制订阅地址</button>
+      <button type="button" class="button soft" data-copy="umeflightstatus.umetrip.com" data-toast="已复制 MitM 域名">复制 MitM 域名</button>
+    </section>
+
+    <section class="module">
+      <h3>滴滴出行</h3>
+      <p>去广告与精简：隐藏首页推广模块、货运推广瓷片和旅行页推荐流，精简我的页、钱包与行程中页面。</p>
+      <p class="file">didi-chuxing.plugin</p>
+      <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FXiang-0925%2FLoon-Plugins%2Fmain%2Fdidi-chuxing.plugin">导入 Loon</a>
+      <button type="button" class="button soft" data-copy="https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/didi-chuxing.plugin" data-toast="已复制订阅地址">复制订阅地址</button>
+      <button type="button" class="button soft" data-copy="117.51.168.*, 113.46.225.*, common.diditaxi.com.cn, freight.xiaojukeji.com, daijia.kuaidadi.com, 162.14.157.*, ct.xiaojukeji.com, res.xiaojukeji.com, conf.diditaxi.com.cn, api.udache.com, 123.207.209.*, 112.53.55.225, 120.241.142.*, 120.241.143.*, 116.85.*, 139.199.240.84, mapi.xiaojukeji.com, manhattan.webapp.xiaojukeji.com, ddpay.xiaojukeji.com, conf-hk.diditaxi.com.cn, common-hk.diditaxi.com.cn, api-hk.udache.com, res-hk.xiaojukeji.com, freight-hk.xiaojukeji.com, daijia-hk.kuaidadi.com, mapi-hk.xiaojukeji.com, manhattan-hk.webapp.xiaojukeji.com, ddpay-hk.xiaojukeji.com, gwp-hk.xiaojukeji.com, travel-alioth.xiaojukeji.com" data-toast="已复制 MitM 域名">复制 MitM 域名</button>
+    </section>
+
+    <section class="module">
+      <h3>网易新闻</h3>
+      <p>屏蔽视频流、社区和直播频道，精简「我的」页，清掉文章页的大家都在搜、跟贴热议榜等模块。</p>
+      <p class="file">netease-news.plugin</p>
+      <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FXiang-0925%2FLoon-Plugins%2Fmain%2Fnetease-news.plugin">导入 Loon</a>
+      <button type="button" class="button soft" data-copy="https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/netease-news.plugin" data-toast="已复制订阅地址">复制订阅地址</button>
+      <button type="button" class="button soft" data-copy="gw.m.163.com, b-gw.m.163.com, c.m.163.com" data-toast="已复制 MitM 域名">复制 MitM 域名</button>
+    </section>
+
+    <section class="module">
+      <h3>Soul</h3>
+      <p>隐藏侧边栏底部模块与虚拟 AI 好友、语音房底部入口和房间推广卡，屏蔽广告系统与 H5 活动页。</p>
+      <p class="file">soul-sidebar-hide.plugin</p>
+      <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FXiang-0925%2FLoon-Plugins%2Fmain%2Fsoul-sidebar-hide.plugin">导入 Loon</a>
+      <button type="button" class="button soft" data-copy="https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/soul-sidebar-hide.plugin" data-toast="已复制订阅地址">复制订阅地址</button>
+      <button type="button" class="button soft" data-copy="api-user.soulapp.cn, chat-live.soulapp.cn, api-a.soulapp.cn, post.soulapp.cn, api-ucc.soulapp.cn, activity.soulapp.cn, 47.75.72.47" data-toast="已复制 MitM 域名">复制 MitM 域名</button>
+    </section>
+
+    <section class="module">
+      <h3>中国联通</h3>
+      <p>隐藏首页与「我的」页可拦的模块（含钱包、积分），屏蔽 AI 客服「通通」和它的悬浮按钮。</p>
+      <p class="file">unicom-hide.plugin</p>
+      <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FXiang-0925%2FLoon-Plugins%2Fmain%2Funicom-hide.plugin">导入 Loon</a>
+      <button type="button" class="button soft" data-copy="https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/unicom-hide.plugin" data-toast="已复制订阅地址">复制订阅地址</button>
+      <button type="button" class="button soft" data-copy="m.client.10010.com, m.10010.com" data-toast="已复制 MitM 域名">复制 MitM 域名</button>
+    </section>
+
+    <section class="module">
+      <h3>HelloTalk</h3>
+      <p>屏蔽开屏广告，隐藏 Course Center、VIP 卡、顶部菜单推广等界面内容。个人资料工具栏保留，免得打招呼打不开。</p>
+      <p class="file">hellotalk.plugin</p>
+      <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FXiang-0925%2FLoon-Plugins%2Fmain%2Fhellotalk.plugin">导入 Loon</a>
+      <button type="button" class="button soft" data-copy="https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/hellotalk.plugin" data-toast="已复制订阅地址">复制订阅地址</button>
+      <button type="button" class="button soft" data-copy="api-accelerate.hellotalk8.com" data-toast="已复制 MitM 域名">复制 MitM 域名</button>
+    </section>
+
+    <p>点「导入 Loon」直接拉起 Loon 一键导入；拉不起时复制订阅地址，在 Loon 里手动添加插件。</p>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    (function () {
+      var toastEl = document.getElementById("toast");
+      var toastTimer = 0;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove("show");
+        }, 1600);
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "readonly");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (_) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function copyText(text, done) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(text).then(function () {
+            done(true);
+          }, function () {
+            done(fallbackCopy(text));
+          });
+        } else {
+          done(fallbackCopy(text));
+        }
+      }
+
+      var buttons = document.querySelectorAll("button[data-copy]");
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].addEventListener("click", function () {
+          var text = this.getAttribute("data-copy") || "";
+          var msg = this.getAttribute("data-toast") || "已复制";
+          copyText(text, function (ok) {
+            showToast(ok ? msg : "复制失败，请长按手动复制");
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
