@@ -1,0 +1,252 @@
+#!name=HelloTalk 开屏广告 + 界面精简
+#!desc=HelloTalk（com.helloTalk.helloTalk iOS 6.4.50）合集：1）屏蔽开屏广告——TopOn 已从 mosspf.net 换到 mossru.com（抓包 754 证实：da 37 次、tk 14 次、adx/bid 8 次，mosspf.net 0 次），两套域名一起拦；2）隐藏界面内容——Course Center、VIP benefits 粉色卡、Tools 行、Learning Points 卡、顶部菜单推广项（Shop/VIP/Moments Topics 等只留 Settings）、Voice、Moments 与菜单抽屉轮播横幅全清（像素宇航局等）、Classes 四张卡图片拦掉；3）拦截轮播横幅里的 Spotlight 横幅和 VIP 升级卡、每日打卡弹窗、新手任务悬浮窗、语音房悬浮运营入口（车神争霸赛等）、新朋友送礼引导弹窗、全部弹窗配置、首充礼包、奖励广告配置，并关闭点赞快捷回复、生日表情雨、每日签到、语音房游戏、日榜、礼物商店、商城商品列表；个人资料工具栏不隐藏（改它会让打招呼打不开，2026-12-05 定位确认的元凶）、外语聊天工具网格也不隐藏（求稳保留）；4）屏蔽 Mintegral 跳转广告——MonopolyGo!；5）屏蔽其余跳转广告——Firwinds 中介（Real Cash Game 等）和 Pangle（抓包 755 证实换到 api16-access-ttp.tiktokpangle.us 子域名，改成 DOMAIN-SUFFIX 整域拦）。【2026-12-05 抓包 755 证实插件已生效】：mossru、Mintegral、Firwinds 全部消失，Classes 图片被拦，29 次改写全部命中且改后内容核对无误（top_menu 只剩设置、轮播全空、Course Center 清空、VIP 卡清空、Tools 行清空）。没拦的：Meta（ep2.facebook.com，SDK 配置，拦了可能影响 Facebook 登录/分享）、Branch（点击归因）、is.snssdk.com（字节跳动开放平台 SDK 设置）。注意：Apps by HelloTalk、Share、“How HelloTalk works”是 App 内置写死的界面，抓包里没有对应数据，Loon 藏不了；“Classes”标题与 More 按钮是原生，拦不掉；Learning Points 卡数据走加密通道（ht/encbin），只能拦请求，但拦了会让“我的”页变慢（2026-12-05 定位确认），所以不拦，卡片留着显示；Tools 行的 toolbar 规则待验证。改写类规则需要开 MitM（api-accelerate.hellotalk8.com）。
+#!author=nono
+
+[Rule]
+# ===== 开屏广告：TopOn 聚合 SDK（下发 + 竞价 + 埋点 + 回传）=====
+# 开屏请求：POST api.mosspf.net/v2/open/placement（pl_id b6389616e1df77，format=4）
+# 回包 ug_list 全是开屏适配器：ATAdmobSplashAdapter（AdMob App Open 单元）、
+# ATBigoSplashAdapter、ATPangleSplashAdapter；实际中标走 TopOn ADX（adx.mosspf.net/bid）
+# 【2026-12-05 抓包 754 证实 TopOn 已换域名】：mosspf.net 0 次请求，
+# 新域名 mossru.com 共 60 次——da.mossru.com/v1/open/da（下发，37 次）、
+# tk.mossru.com/v1/open/tk（埋点，14 次）、adx.mossru.com/bid（竞价，8 次）、
+# adx-vg-req.mossru.com/request（1 次）。旧域名照样拦着，新域名必须补上，
+# 否则开屏照样能加载。
+DOMAIN-SUFFIX,mosspf.net,REJECT
+DOMAIN-SUFFIX,mossru.com,REJECT
+DOMAIN-SUFFIX,mosspf.com,REJECT
+DOMAIN-SUFFIX,hookspf.com,REJECT
+# TopOn 备用接口（FOB WiFi 抓包里证实过是同一套 TopOn SDK 的 placement 接口，防故障转移）
+DOMAIN-SUFFIX,catsonictp.com,REJECT
+
+# ===== 开屏广告：TopOn SSP / RTB（中标通知、曝光回传、事件上报）=====
+# 中标通知 notice-us.ssp.taxssp.com/v1/win?ch=topon、曝光 rtbtrack-america.rtbtrack.com/imp
+DOMAIN-SUFFIX,taxssp.com,REJECT
+DOMAIN-SUFFIX,rtbtrack.com,REJECT
+
+# ===== 开屏广告：中标素材（实际内容）=====
+# 视频素材 cdn.jampp.com（Jampp DSP）、兜底图片 mores.toponad.net（TopOn）
+DOMAIN,cdn.jampp.com,REJECT
+DOMAIN-SUFFIX,toponad.net,REJECT
+# 曝光信标（Liftoff，跟着这次开屏曝光一起发的）
+DOMAIN,impression-east.liftoff.io,REJECT
+
+# ===== Mintegral 跳转广告：MonopolyGo!（点 Play Now 跳 App Store）=====
+# 数据来源：GET net.mtgglobals.com/openapi/ad/v3（ad_type=42，template=2，原生广告）
+# 抓包 685 里 5 次请求回包都只有 1 条广告，一模一样：
+#   id 19059291361，title "MonopolyGo!"，desc "Roll the dice and get rich in MONOPOLY......"
+#   package_name id1621328561，click_url itms-apps://itunes.apple.com/app/id1621328561?mt=8
+#   标题、文案、Play Now 按钮与用户截图完全一致，就是这条跳转广告。
+# 拦掉整个 mtgglobals.com：广告填充接口 net.mtgglobals.com 和曝光/点击回传
+#   vg-aws-ad-track-sdk-us-east-1b.mtgglobals.com（mt_imp/ms_imp/mt_clk/ms_clk）一起没了，
+#   该广告位无填充可显示。注意：这会拦掉 HelloTalk 里所有 Mintegral 的广告，
+#   包括抓包 671 里开屏后约 16 秒出现的 Monopoly Go 全屏插屏（同一家 Mintegral）。
+#   另一家 firwinds（api.firwinds.site/Ad/GetUniAd）推的是 TikTok 和 Playable Anime，
+#   见下面一节，一并拦掉。
+DOMAIN-SUFFIX,mtgglobals.com,REJECT
+
+# ===== 其余跳转广告：Firwinds 中介 + Pangle =====
+# 抓包 685 里除了 Mintegral，还有两家在推跳转广告（点按跳 App Store）：
+#   Firwinds 中介（POST api.firwinds.site/Ad/GetUniAd，sdk_ver=6.0.0，app_key=10609734）：
+#     TikTok（dsp moloco-sdk，cta "Download Now"，land_url https://apps.apple.com/app/tiktok/id835599320）
+#     Playable Anime（dsp moloco-sdk，cta "Play Now"，land_url https://apps.apple.com/app/ooc-the-playable-anime/id6761247061）
+#     另有一次回包 code -6（无广告）。拦掉整个 firwinds.site：取广告 GetUniAd + 回传 ReportUniBaina/UniCallback。
+#   Pangle 穿山甲（api16-access-ttp.tiktokpangle.us，app_id=5030342）：抓包 755 证实
+#     Pangle 换了子域名——原来拦的 api16-access-ttp2.tiktokpangle.us（带 2）一次没出现，
+#     现在走的是 api16-access-ttp.tiktokpangle.us（不带 2），7 次请求全部成功：
+#     /ssdk/sd/token（取 Token，2 次）、/monitor/collect/c/session（埋点，4 次）、
+#     /api/ad/union/sdk/stats/batch/（广告统计，1 次）。这次没出现广告填充接口，
+#     但 SDK 已经初始化拿到 Token，随时能推广告。改成 DOMAIN-SUFFIX,tiktokpangle.us，
+#     ttp、ttp2 和以后换的任何子域名一起拦。
+#     注意：激励视频广告（看视频换 VIP 体验）也走广告 SDK，没填充就看不了。
+#   没拦的：Meta（ep2.facebook.com）本次只有 SDK 配置请求，没看到广告填充，且拦了可能影响 Facebook 登录/分享；
+#     Branch（api3.branch.io、www.allapp.link）是点击归因/深度链接，不是广告源。
+DOMAIN-SUFFIX,firwinds.site,REJECT
+DOMAIN-SUFFIX,tiktokpangle.us,REJECT
+DOMAIN,lf-static.tiktokpangle-cdn-us.com,REJECT
+
+# ===== Learning Points 卡（Joined 1513 days / 26 Points / History）=====
+# 数据来源：POST learn_tab/v4/profile/learn_record/entry，响应是 ht/encbin 加密二进制，
+# 请求体也是加密的，Loon 改不了里面的字段，只能把整个请求拦掉。
+# 拦了之后卡片可能直接消失，也可能留个加载失败的空壳，实测后告诉我。
+# PERMANENTLY DISABLED - REJECTing learn_record makes 我的 page slow (2026-12-05): URL-REGEX,^https://api-accelerate\.hellotalk8\.com/learn_tab/v4/profile/learn_record/entry,REJECT
+
+# ===== 新朋友送礼引导弹窗（给新朋友送个小礼物 / 火鸡 / HT 1 / Send）=====
+# 数据来源：GET virtual_product/v2/live_voice/give_gift_config
+# 回包 data.name 是“付费引导-火鸡-感恩节主题”，guide_txt 是“给新朋友送个小礼物”，
+# virtual_val=1（HT 1），small_pic 是火鸡图，tag 是 NEW——跟截图的送礼弹窗完全一致。
+# 这是个付费引导弹窗，不是正常送礼功能（正常送礼走 gift_shop_v4，那个没动）。
+# 整个请求拦掉，弹窗就没有配置可加载。注意：如果以后正常送礼也受影响，告诉我，我再改。
+URL-REGEX,^https://api-accelerate\.hellotalk8\.com/virtual_product/v2/live_voice/give_gift_config,REJECT
+
+# ===== 语伴匹配弹窗（语伴匹配 / 解锁今日限定的 20 位语伴 / 立即查看）=====
+# 数据来源：GET language_partner/returning_partner_popup
+# 抓包 845 证实：回包 112B 是二进制（protobuf/加密，读不出内容改不了），
+# 但接口名就是“returning partner popup”（打开 App 时弹出的语伴匹配推广）。
+# 核心语伴推荐走另外的接口（recommend_users/all、interested/users），那些没动，
+# 只拦这个弹窗本身。注意：弹窗可能已被 App 缓存，清缓存或重装后才彻底消失。
+URL-REGEX,^https://api-accelerate\.hellotalk8\.com/language_partner/returning_partner_popup,REJECT
+
+# ===== 奖励广告/列表广告配置（看 1 次广告 · 今天无广告）=====
+# 数据来源：GET api/login_config/business/advert、rewarded_advert、ht_advert
+# 这三个都是广告配置接口，回包是加密的、改不了内容，只能整条拦掉。
+# rewarded_advert 就是“看 1 次广告 · 今天无广告”的奖励广告配置，拦掉后这个推广就没配置可加载。
+# 注意：login_config/business 下还有 VIP、翻译等其他配置，那些没动，只拦名字里带 advert 的三个。
+URL-REGEX,^https://api-accelerate\.hellotalk8\.com/api/login_config/business/.*advert,REJECT
+
+# ===== Pangle 新子域名（tiktokpangle-b.us）=====
+# 抓包 759 发现 Pangle 又换了子域名：api16-access-ttp.tiktokpangle-b.us（带 -b 后缀）。
+# 之前那条 DOMAIN-SUFFIX,tiktokpangle.us 拦不住它（后缀不同），补一条。
+DOMAIN-SUFFIX,tiktokpangle-b.us,REJECT
+
+# ===== Classes 四张卡（LiveClass / English Tutor / Speaking / Host Class）=====
+# 【2026-12-05 抓包 754 证实】这四张卡是纯图片，文字直接画在图里，没有任何 JSON 数据可改写：
+#   LiveClass（Prime Course）= ali-global-cdn.hellotalk8.com/prod/learn-tab/5f3ed0eb49f349bbaaa954273866ecce.png
+#   English Tutor（Quick Practice）= .../prod/learn-tab/42f8a469685197725d8bdd805f45b1f4.png
+#   Speaking（Speaking Drill）= .../prod/learn-tab/69c374a53677f72a30907f029dfd9f7b.png
+#   Host Class（Top Host）= .../prod/learn-tab/8631aaf1e2e985695ed0c7d3052ce460.png
+# 四张图在抓包里 13 毫秒内一起加载，都是 320x400 PNG，已逐张打开核对过，就是截图 3 那四张卡。
+# 只能拦图片本身：整条 /prod/learn-tab/ 路径拦掉（抓包里这条路径下只有这四张卡），卡片没图可显示。
+# 注意：“Classes”标题和右上角 More 是 App 原生写的，拦图拦不掉，标题可能还在；卡片是整个消失
+# 还是留空白壳，要实测后告诉我。如果 HelloTalk 换了卡片图片（文件名哈希会变），这条可能失效。
+URL-REGEX,^https://ali-global-cdn\.hellotalk8\.com/prod/learn-tab/,REJECT
+
+[Rewrite]
+# ===== Course Center（课程九宫格 + 推广横幅）=====
+# 数据来源：POST learn_tab/v3/get_course_module
+# data.recommend_course = 课程九宫格 [HelloWords, 1v1 Teacher, 1v1 Freetalk, English Ai, HelloEnglish, Audio Courses, Library, More Courses]
+# data.promotion = 顶部横幅 "New English Proficiency Test is Here!"（带红点 [0,3]）
+# 两处一起清空，整个 Course Center 区块就没有内容可显示
+^https:\/\/api-accelerate\.hellotalk8\.com\/learn_tab\/v3\/get_course_module response-body-json-jq '.data.recommend_course = [] | .data.promotion = {}'
+
+# ===== VIP benefits 卡（粉色卡片）=====
+# 数据来源：GET config-center/v1/vip_promotion_page
+# 回包 data[0].template.privileges 正好就是卡片上的三行：Search nearby Users / Unlock Visitors page / Unlimited translation & captions
+# 清空整个 data，卡片就没有模板可显示
+^https:\/\/api-accelerate\.hellotalk8\.com\/config-center\/v1\/vip_promotion_page response-body-json-jq '.data = []'
+
+# ===== Tools 行（AI Grammar / Host / Favorites / Notepad）=====
+# 疑似来源：POST profile/v2/me 里的 data.toolbar.list [2, 5, 3, 7, 8]
+# 待验证：如果 Tools 行还在，说明 toolbar 不是管这一行的，告诉我，我再找
+# ===== 个人资料工具栏（profile/v2/me）—— 已永久停用，勿恢复 =====
+# 2026-12-05 定位结论：profile/v2/me 的改写就是打招呼被阻止的元凶。
+# 清空 .data.toolbar.list 会让打招呼打不开（对有的人可以、对有的人不行，
+# 跟对方有关；打招呼要打开聊天页，聊天页加载 profile/v2/me，改过的回包
+# 会让页面报网络错）。所以这条改写永久停用，个人资料页的工具栏只能留着，
+# 保打招呼优先。下面这行是注释掉的，取消注释会再次导致打招呼失败。
+# PERMANENTLY DISABLED - breaks greeting (profile/v2/me is the culprit, 2026-12-05): ^https:\/\/api-accelerate\.hellotalk8\.com\/profile\/v2\/me response-body-json-jq '.data.toolbar.list = []'
+
+# ===== 顶部菜单推广项（Shop / VIP benefits / Profile Boost / VIP Perks / Moments Boost / Moments Topics / Merch）=====
+# 数据来源：GET config-center/v1/top_menu
+# 回包 data.chat 共 8 项，其中 7 项是推广（Shop 全新宠物扭蛋、VIP benefits、Profile Boost、VIP Perks、
+# Moments Boost、Moments Topics 热门讨论、Merch），只有 id=49 Settings 是功能入口。
+# 只留 Settings，其余 7 项全删。Moments Topics 横幅（截图 4）就是这里的 id=46。
+# 注意：这条只动 chat 数组，search 与 live_voice 本来就是空的。
+^https:\/\/api-accelerate\.hellotalk8\.com\/config-center\/v1\/top_menu response-body-json-jq '.data.chat |= map(select(.id == 49))'
+
+# ===== Voice 页、Moments 页与菜单抽屉轮播横幅全清（HelloTalk Official TV、像素宇航局等）=====
+# 数据来源：GET config-center/v2/platform/banner
+# position=voice（Voice 页聚合 Tab）：5 条——车神争霸赛 6.0、12月官频 Lineup、12月官频影视 H5、
+# 2026-12月榜单、商城抽奖活动。截图 1 的 HelloTalk Official TV 横幅就在 Voice 页轮播里
+# （文字是图片自带的，接口里只有标题，清空整个 banner 列表就没了）。
+# position=moment（Moments 页）：12月官频影视 H5、话题广场等多条推广横幅，同样全清。
+# position=non-vip-drawer（菜单抽屉/侧边栏轮播）：7 条——VIP 升级入口、12月W1上新像素宇航局、
+# 6410套装、开屏推荐、商城付费抽奖、星座抽奖、周边商城。截图“像素宇航局 / 换上新装扮，
+# 向星际出发 / 立刻获得”就是这里的第 2 条（go_url hellotalk://h5_mall?shop_type=101）。
+# 注意：下面还有一条通用 banner 改写（只删 Spotlight 与 VIP 升级卡），这三条要放在它前面，
+# 让 Voice/Moments/抽屉位置先按“全清”处理，其他位置再按通用规则只删两项。
+^https:\/\/api-accelerate\.hellotalk8\.com\/config-center\/v2\/platform\/banner\?.*position=voice response-body-json-jq '.data |= map(.banner = [])'
+^https:\/\/api-accelerate\.hellotalk8\.com\/config-center\/v2\/platform\/banner\?.*position=moment response-body-json-jq '.data |= map(.banner = [])'
+^https:\/\/api-accelerate\.hellotalk8\.com\/config-center\/v2\/platform\/banner\?.*position=non-vip-drawer response-body-json-jq '.data |= map(.banner = [])'
+
+# ===== Spotlight 横幅 + VIP 升级卡（轮播 banner 里的两项）=====
+# 数据来源：GET config-center/v2/platform/banner（position=moment 和 position=non-vip-drawer 两个位置都有）
+# Spotlight 横幅：go_url 是 hellotalk://splashboost?source=spotlight_*（图片已核对，就是截图那张 "HelloTalk Spotlight / Join Now"）
+# VIP 升级卡：go_url 是 hellotalk://profile/purchase_new（图片已核对，就是截图那张紫色 "HelloTalk VIP / Upgrade now"）
+# 只删这两项，轮播里其他横幅（话题广场、动态榜单、商城、反诈科普等）不受影响
+^https:\/\/api-accelerate\.hellotalk8\.com\/config-center\/v2\/platform\/banner response-body-json-jq '.data |= map(.banner |= map(select(((.go_url // "") | test("splashboost|profile/purchase_new")) | not)))'
+
+# ===== 每日打卡弹窗（Log daily, earn rewards / 0-day log streak!）=====
+# 数据来源：GET livehub/voice_sign_panel
+# 回包 data.sign_list 的 7 天奖励（1d / x2 / 1d / 2d / x2 / x3 / 3d）和 consecutive_days: 0 跟弹窗一模一样
+# 把 to_day_signed 改成 true，让 App 以为今天已经打过卡，弹窗就不弹了
+# 注意：这个接口也是语音房里的打卡面板，改了之后语音房里会显示已打卡
+^https:\/\/api-accelerate\.hellotalk8\.com\/livehub\/voice_sign_panel response-body-json-jq '.data.to_day_signed = true'
+
+# ===== 新手任务悬浮窗（floating window）=====
+# 数据来源：GET config-center/v1/newbie_task/list
+# 回包 data.floating_window_image 是一张悬浮窗图片（ali-global-cdn.hellotalk8.com/prod/task-reward/popover/*.png），
+# ab_switch=1 表示悬浮窗开启。task_list 和 reward_list 本来就是空的，只有这张悬浮窗图片会显示。
+# 把图片地址清空并把 ab_switch 关掉，悬浮窗就没有内容可显示。jq 用抓包 757 真实回包验证过。
+^https:\/\/api-accelerate\.hellotalk8\.com\/config-center\/v1\/newbie_task\/list response-body-json-jq '.data.floating_window_image = "" | .data.ab_switch = 0'
+
+# ===== 语音房悬浮运营入口（车神争霸赛、官频、礼物合成、榜单、稀有礼物盒、首充、任务中心、宝箱、访客）=====
+# 数据来源：GET livehub/operation_location/list（语音房专属，按房间 cname 拉取）
+# 回包 data.above_location 8 项：车神争霸赛 6.0、12月官频 Lineup、12月官频影视活动、礼物合成、
+# 2026-12月榜单、稀有礼物盒、首充（充值引导）、任务中心；data.below_location 2 项：宝箱、访客。
+# 这些就是语音房里漂浮的运营图标/横幅（截图里右上角的赛车横幅就是 id=613 车神争霸赛 6.0）。
+# 两处一起清空，语音房里就没有悬浮运营入口。jq 用抓包 757 真实回包验证过。
+^https:\/\/api-accelerate\.hellotalk8\.com\/livehub\/operation_location\/list response-body-json-jq '.data.above_location = [] | .data.below_location = []'
+
+# ===== 弹窗配置（popup_config，location=1 有 12 项、location=2 有 1 项）=====
+# 数据来源：GET config-center/v1/popup_config?busi_type=2&location=1（或 2）
+# 回包 data.items 只有数字编号（id、content_type、popup_type），看不出哪些是广告弹窗、哪些是功能弹窗，
+# 但这 13 项全是各类弹窗的配置。把 items 全部清空，所有弹窗都不再弹出。
+# 注意：如果某个你需要的功能弹窗也没了，告诉我，我再按 id 只留那一个。jq 用抓包 758 真实回包验证过。
+^https:\/\/api-accelerate\.hellotalk8\.com\/config-center\/v1\/popup_config response-body-json-jq '.data.items = []'
+
+# ===== 首充礼包（first_charge_gift_new，首充充值引导）=====
+# 数据来源：GET virtual_product/v2/live_voice/first_charge_gift_new
+# 回包 data.gear_awards 有 6 档首充奖励（眼镜、限量版头像挂件、字幕体验卡等），是首充充值引导的礼品配置。
+# 把档位清空，首充礼包就没有内容可显示。jq 用抓包 758 真实回包验证过。
+^https:\/\/api-accelerate\.hellotalk8\.com\/virtual_product\/v2\/live_voice\/first_charge_gift_new response-body-json-jq '.data.gear_awards = []'
+
+# ===== 以下 7 项是用户要求关闭的功能（2026-12-05 11:48）=====
+# 注意：这些是正常功能，不是广告。关掉后对应功能就没了（比如礼物商店空了就送不了礼物，
+# 每日签到没了就领不到免费礼物）。想恢复哪一项，告诉我，我把那条删掉。
+
+# 点赞快捷回复：GET api/client_string/like_popup，results 是点赞后弹出的快捷回复文案
+# （“一起学习💪💪”“谢谢你～❤️”等）。把 results 清空，点赞后不再弹出快捷回复。
+^https:\/\/api-accelerate\.hellotalk8\.com\/api\/client_string\/like_popup response-body-json-jq '.results = {}'
+
+# 生日表情雨：GET config-center/v1/emoji_rain，data 是关键词触发的表情雨配置
+# （比如输入“生日快乐”就下表情雨）。把 data 和 date_conf 都清空，表情雨不再触发。
+^https:\/\/api-accelerate\.hellotalk8\.com\/config-center\/v1\/emoji_rain response-body-json-jq '.data = {} | .date_conf = []'
+
+# 每日签到：GET livehub/voice_sign_panel，data.sign_list 是每日签到奖励
+# （评论气泡、礼物等）。把签到列表清空，签到面板就没有奖励可领。
+^https:\/\/api-accelerate\.hellotalk8\.com\/livehub\/voice_sign_panel response-body-json-jq '.data.sign_list = []'
+
+# 语音房游戏：GET livehub/game_list，data.list 是语音房里的游戏（4 种）。
+# 把列表清空，语音房里就没有游戏入口。
+^https:\/\/api-accelerate\.hellotalk8\.com\/livehub\/game_list response-body-json-jq '.data.list = []'
+
+# 日榜：GET virtual_business/v1/live_voice/daily_ranking，data.ranking_list 是每日消费榜。
+# 把榜单清空，日榜就没人了。
+^https:\/\/api-accelerate\.hellotalk8\.com\/virtual_business\/v1\/live_voice\/daily_ranking response-body-json-jq '.data.ranking_list = []'
+
+# 礼物商店本体：GET virtual_product/v2/live_voice/gift_shop_v4，data.tab_list 是礼物商店的全部礼物。
+# 把礼物列表清空，礼物商店就是空的，送不了礼物。
+^https:\/\/api-accelerate\.hellotalk8\.com\/virtual_product\/v2\/live_voice\/gift_shop_v4 response-body-json-jq '.data.tab_list = []'
+
+# 商城商品列表：GET virtual_product/v2/live_voice/virtual_shop/popular，data 是商城热门商品
+# （比如“冰雪”特效，199 币）。把 data 清空，商城热门列表就是空的。
+^https:\/\/api-accelerate\.hellotalk8\.com\/virtual_product\/v2\/live_voice\/virtual_shop\/popular response-body-json-jq '.data = []'
+
+# ===== 外语聊天工具网格（短剧、单词 PK、游戏中心、Wordclass、Wordia、词书、记事本）=====
+# 数据来源：GET learn_tab/v3/chat_top
+# 回包 data 是 13 项工具。注意：2026-12-05 发现把 data 全清会让打招呼打不开
+# （打招呼要打开聊天页，聊天页加载 chat_top，空列表会报网络错）。
+# 所以只删 type=12 的 7 个推广工具（词书、Wordia、记事本、Wordclass、短剧、单词 PK、游戏中心），
+# 保留内置工具（全部课程、玩单词、AI 翻译助手、语法改错）和 Ai 英语口语、英语精选语伴，
+# 这样聊天页能正常加载、打招呼不受影响。jq 用抓包 759 真实回包验证过。
+# ===== 外语聊天工具网格（chat_top）—— 已永久停用，勿恢复 =====
+# 2026-12-05 定位结论：chat_top 的改写就是打招呼被阻止的元凶。
+# 哪怕只删 type=12 的 7 个推广工具、保留 6 个内置工具，打招呼依然打不开
+# （打招呼要打开聊天页，聊天页加载 chat_top，改过的回包会让页面报网络错）。
+# 所以 chat_top 这条改写永久停用，工具网格（短剧、游戏中心等）只能留着，
+# 保打招呼优先。下面这行是注释掉的，取消注释会再次导致打招呼失败。
+# ^https:\/\/api-accelerate\.hellotalk8\.com\/learn_tab\/v3\/chat_top response-body-json-jq '.data |= map(select(.type != 12))'
+
+[MITM]
+hostname = api-accelerate.hellotalk8.com

@@ -1,0 +1,239 @@
+#!name = Soul 侧边栏模块隐藏
+#!desc = 隐藏 Soul 侧边栏底部模块 + 顶部虚拟AI好友 + 语音房底部入口 + 房间推广卡片，屏蔽 Soul 广告系统与 H5 活动页面
+#!author = nono
+#!system = ios
+
+# 合并（2026-12-06 10:28，用户发来三个插件让合并）：
+# 以本文件（7 条改写）为底，合并进另外两个：
+#
+# 1. Soul-1222e37c.plugin：和本文件一模一样，什么都不用加。
+#
+# 2. Soul-Sidebar-and-Square-Music.plugin（侧边栏与广场音乐精简）：
+#    - sidebar/config 只清 bottomFunction、不删 AI_PARTNER，是本文件
+#      的子集，跳过（本文件已含 AI_PARTNER 删除）。
+#    - squareCornerConfig 用的是 del(.data.leftIcon)，但加了 bizType
+#      判断（只删 RANDOM_AUDIO 的音乐角标）。没采用，保留本文件
+#      置空 dayUrl/nightUrl 的版本——08:35 那次已证实 del 命中了
+#      角标还在，置空是针对“App 缺失就显示默认图标”的第二招。
+#    - casual/audio/classify/rec 清空 data.data：新加进来。jq 已用
+#      抓包 777 真实回包验证（8 项变 0 项，roomAudio 也没了）。
+#      注意代价：随心听列表整个变空（没有音频可播），浮窗横条
+#      也随之消失（它的 roomAudio 就长在这个列表里）。这是之前
+#      说过的“废掉随心听才能拦住浮窗”的办法，现在合进来了。
+#
+# 3. Soul-Room-Promos-and-Gift-v4.plugin（群聊房间运营位与礼包精简 v4）：
+#    - furion/position/content 删的 6 张卡和本文件一样，写法不同
+#      效果相同，保留本文件版本。
+#    - scene/module 从 6 项扩到 10 项：新加 GROUP_CHAT_ROOM_BOTTOM_ACTIVITY
+#      （底部活动 11985）与 TOP_RIGHT_CORNER_BANNER_1/3/5（右上角横幅
+#      34214/34219/34187）。jq 已用抓包 727 真实回包验证：11 项变 1 项，
+#      只剩 TOP_RIGHT_CORNER_BANNER_2（id 34240）——v4 里没列它，
+#      所以右上角还会剩这一个横幅，想要去掉再说。
+#    - 三条新的礼包/模式改写（activity.soulapp.cn 域名，MitM 已加）：
+#      限时礼包图标 getIconInfo（hitLimitGiftBag/iconStatus 置 0）、
+#      群聊首充大礼包 package/show（CHAT_LIMIT_BAG 置 null）、
+#      魔法模式 sorcerer/config（inEffect 置 false）。
+#      注意：这三条接口没在已有抓包里出现过，jq 只用模拟回包验过
+#      语法和逻辑（命中改、不命中不动），没用真实回包验过，需实测。
+#
+# 合并后：[Rule] 2 条 REJECT 不变，[Rewrite] 11 条，MitM 主机名 7 个
+# （新加 activity.soulapp.cn——主配置 [Mitm] 的 hostname 行也要加上它，
+# 否则三条新改写不生效，另见下面关键问题）。
+
+# 合并说明（2026-12-04 21:08）：把用户自有的 “Soul 侧边栏精简” 模块
+# 合并进来——两个插件原来都改写同一条 sidebar/config、都只清
+# bottomFunction，合并后只留一条改写；MitM 主机名保留两边的
+# api-user.soulapp.cn 与 47.75.72.47；改写正则采用精简模块的
+# (?:\?.*)?$ 精确形式。不要再同时装两个，否则同一条请求会被改写两次。
+#
+# 抓包 697（2026-12-04，Soul 6.44.0，iOS 27.3）：
+# 截图里的 11 个模块就是 GET api-user.soulapp.cn/sidebar/config
+# 回包里 data.bottomFunction 的 11 项，顺序与截图完全一致：
+#   品牌福利社 6790、专属树洞 27781、活动订单 PINDA_ORDER、
+#   未来留声机 6788、蒙面闲聊 6787、泡泡池塘 6786、NAWA Store 6785、
+#   校园吧 6783、兴趣群组 6782、塔塔疗愈所 6781、灵魂测试 6780
+# 改写清空 bottomFunction；同时删掉 topFunction 四个页签里
+# （HOME_PAGE / PRIVATE_CHAT / SQUARE / PLANET）的 AI_PARTNER
+# “虚拟AI好友”入口（抓包 723，2026-12-04 证实，四个页签各有一项，
+# jumpUrl 是 soul://ul.soulapp.cn/chat/aiSearchHelp?keyWord=虚拟伴侣）。
+# 其他顶部入口不动：消息中心、我的状态、奇遇铃、灵魂匹配、
+# 筛选功能、切换账号、设置。jq 已用抓包 723 真实回包验证：
+# bottomFunction = []，四个页签各剩 7 项，AI_PARTNER 全删。
+#
+# 语音房底部 3 个入口（抓包 725，2026-12-04 21:14，Soul 6.44.0）：
+# 截图里那排圆圈就是 GET chat-live.soulapp.cn/official/scene/module
+# 回包 data 数组里的 NewUX 三项（位置码 973/974/975），图标逐个对原图验过：
+#   拼图 = NewUX_Activity_Icon（id 30014，973），跳派对中心 H5
+#   游戏场 100%中奖 = NewUX_BOTTOM_LOTTERY_UI（id 30016，975），
+#     图是 96 帧动图，平时紫色钱袋、中间几帧是“游戏场 100%中奖”字样，
+#     跳抽奖页 chatroom-bonus
+#   礼物盒 = NewUX__BOTTOM_PACKAGE_UI（id 30015，974），福袋/礼包入口
+# 改写用 positionDetailCode 精确删这三项。jq 已用抓包 725 真实回包验证：
+# 11 项变 8 项，973/974/975 全删，其他项（旧版 26277/26281/26274、
+# 底部活动 11985、右上角横幅 34214/34240/34219/34187）不动。
+# 注意：旧版三项还在列表里，截图上显示的是新版；如果删了新版后
+# 旧版图标冒出来，再把旧版的三个 detail code 也加进改写里。
+# ——2026-12-04 21:24 抓包 727 证实旧版果然冒出来了：新版三项已从
+# 下发列表里删掉（replace 回包 11 项变 8 项，改写生效），但截图里
+# 礼物盒还在，说明 App 回退用了旧版 CHAT_BOTTOM_PACKAGE_UI
+# （id 26281，位置码 566，图标也是粉色礼物盒 c8f96f95）。
+# 所以改写已扩大到新旧六项全删（NewUX 三项 + 旧版三项），
+# 抓包 727 真实回包验证：11 项变 5 项，只剩底部活动 11985 与
+# 右上角横幅 34214/34240/34219/34187。
+# 房间推广卡片（抓包 729，2026-12-04 21:35，Soul 6.44.0）：
+# 进房时 GET api-user.soulapp.cn/furion/position/content 下发 6 张卡
+# （sceneCode 101 / positionCode 227），按 positionDetailCode 精确删：
+#   游乐场 = GROUP_MEMBERS_FUN_PLAY_CARD_1（id 7501，跳 chatroom/#/bonus）
+#   交换送礼 = GROUP_MEMBERS_FUN_PLAY_CARD_4（id 20496）
+#   CP小屋 = GROUP_MEMBERS_FUN_PLAY_CARD_6（id 7509）
+#   派对通行证 = GROUP_MEMBERS_FUN_PLAY_CARD_7（id 7938）
+#   CP环游计划 = GROUP_MEMBERS_FUN_PLAY_CARD_8（id 10881）
+#   礼物之星 = GROUP_MEMBERS_FLASH_SALE_CARD_12（id 7502）
+# jq 已用抓包 729 真实回包验证：6 项变 0 项，其他字段不动。
+# 注意 furion/position/content 也服务其他位置，所以只删这 6 个已知
+# code，不用 .data = [] 全清。
+#
+# 广告系统（抓包 729）：ssp.soulapp.cn 是 Soul 的广告平台，
+# /api/ad/strategyApi 与 /api/ad/clientConfig 是广告策略/配置接口。
+# 这次抓包里两个请求发出后没等到回包，看不到会下发什么广告，
+# 拦了之后具体少了哪些广告要实测。DOMAIN-SUFFIX REJECT 不需要
+# MitM（按域名拦），只影响广告，不影响聊天和进房。
+#
+# H5 活动页面（抓包 731、734，2026-12-04 21:51 用户要求全拦）：
+# Soul 的 H5 页面入口在 app.soulapp.cn，JS/CSS/图片资源全在
+# s2-cdn.soulapp.cn，抓包里出现过的有：
+#   /activity/ 活动中心（含排行榜、七夕充值、礼物之星等活动页）
+#   /app-activity-v3/avatar-exchange-0623/ 头像兑换
+#   /ashe/（活动页）
+#   /chatroom/ 派对热力页（热力值挑战，抓包 731）
+# 拦法是整站 DOMAIN-SUFFIX REJECT s2-cdn.soulapp.cn（按域名拦，
+# 不需要 MitM）：入口页能打开但加载不到任何资源，显示空白。
+# 范围说明：这会拦掉 Soul 所有的 H5 页面（活动、热力榜、头像兑换、
+# 派对等级、福袋抽奖页等都打不开）；房间本身的语音、上麦、聊天、
+# 送礼是原生的，不受影响（走 api-*.soulapp.cn / chat-live，
+# 图片走 china-img / img.soulapp.cn）。如果之后有某个 H5 页面
+# 需要用，再把规则改成只拦指定路径。
+#
+# 该接口也要 MitM（主机名已加 chat-live.soulapp.cn，见下面 [MITM]），
+# 同样注意主配置 [Mitm] 段的 hostname 行要包含它（见下面的关键问题）。
+# 图标走 soul-permanent.soulapp.cn / china-img.soulapp.cn，列表清空后
+# App 不会再为这栏请求图标；没有整站拦 china-img（会误伤头像）。
+#
+# 关键问题（2026-12-04 用户实测）：改写只在 Loon 抓包开启时生效，
+# 关闭抓包就无效。原因是抓包开启时 Loon 会强制解密全部流量，
+# 改写能看到回包；抓包关闭后只解密 [MITM] 列表里的域名。
+# 插件自带的 [MITM] 主机名有时不会自动合并进主配置，
+# 所以要手动把域名加进 Loon 主配置的 MitM 列表：
+#   Loon → 配置 → MitM → 主机名里加上 api-user.soulapp.cn，
+#   并确认 MitM 总开关是开的，证书已安装并信任。
+# 实测教训（2026-12-04 11:48，已解决）：该用户当前配置的 [Mitm] 段里
+# 原本根本没有 hostname 这一行，所以插件的 [MITM] 合并不进来，
+# 在 MitM 界面里加的也没落到配置里。最终修复是直接在配置文本的
+# [Mitm] 段里加一行 `hostname = api-user.soulapp.cn`（第 89 行，
+# 在 ca-passphrase 之后），点 ✓ 保存，再重启 Loon，杀 Soul，
+# 关抓包测试——模块隐藏，成功。
+# 验证办法：Loon → 请求记录里找 sidebar/config 这一条，
+# 有“已解密”标记说明 MitM 生效了，改写就该生效。
+#
+# 备用方案（MitM 生效、但改写仍不生效时用）：
+# 把下面 [Rule] 里那条注释掉的 REJECT 取消注释（删掉行首的 #），
+# 改成直接拦掉这个接口请求，App 拿不到数据，侧边栏那一栏就是空的。
+# 注意：REJECT 同样需要 MitM 生效（HTTPS 路径要解密后才能匹配）；
+# 两条不要同时开——REJECT 开了，改写就看不到请求了。
+#
+# 音乐悬浮球（抓包 776，2026-12-06 01:24，Soul 6.44.0）：
+# 广场关注页随心听那块的音符圆圈就是「音乐悬浮球」。
+# 抓包里唯一提到它的配置是 GET api-a.soulapp.cn/soul/global/popup/allConfig
+# 回包 data 里的一项 Square_MusicAdviceDialogTask，名字就叫
+# 「音乐悬浮球推荐弹框（iOS未加入全局弹窗队列）」。
+# 改写只删这一项（97 项变 96 项），其他 96 个弹窗任务不动，
+# jq 已用抓包 776 真实回包验证。
+# 注意：这项是推荐弹框任务，不是球本身的显示开关——删掉后弹框
+# 不会再推，但球本身是否消失要实测。如果球还在，说明球的显示
+# 不走这个任务，再另外找（可能跟随心听 tab 本身绑定）。
+# 该接口也要 MitM（主机名已加 api-a.soulapp.cn，见下面 [MITM]），
+# 同样注意主配置 [Mitm] 段的 hostname 行要包含它。
+# 截图里潜水员头像圆圈：抓包 776 里全部约 115 个头像 ID 都对过，
+# 没有一个是潜水员，说明是手机缓存里之前加载的头像，不在这次回包里；
+# 它和音符球是同一处（音乐悬浮球播放时球里显示当前音频作者头像）。
+# 2026-12-06 01:33 用户说试一试，加上这条。
+#
+# 音乐浮窗（抓包 777，2026-12-06 08:02，Soul 6.44.0）：
+# 用户反馈删了弹框任务后浮窗还在。抓包 777 证实 popup/allConfig
+# 改写已生效（replace 回包里 Square_MusicAdviceDialogTask 已删，
+# 97 项变 96 项），但浮窗确实是另一回事。
+# 截图里的浮窗是一条横向播放条：左边是房间 387743791 房主头像
+# （紫发女孩 avatar-1795752275401-00923）+「去派对」，中间是
+# 喇叭/下一首/分享/加好友，文字是房间标题「五级福袋，快来」，
+# 右边是「发现更多」。它的内容就来自随心听
+# GET post.soulapp.cn/casual/audio/classify/rec 回包里 roomAudio
+# 的 roomTopic、roomOwner，以及 /room/audio/play/start 的回包。
+# 也就是说这条浮窗是音频播放时出现的原生迷你播放器，抓包里没有
+# 「浮窗」这个词，也没有直接控制它显隐的字段。
+# 唯一沾边的开关是 GET post.soulapp.cn/square/pop/window/switch，
+# 回包 {"pageIds":["square",...],"popSwitch":1}——广场页弹窗开关。
+# 改写把它改成 popSwitch = 0，jq 已用抓包 777 真实回包验证。
+# 这只是试一试：popSwitch 管的可能是广场弹窗，不一定是这条播放器。
+# 如果改了之后浮窗还在，说明浮窗跟着本地播放状态走（播着音频就
+# 显示），接口层面就拦不住了，剩下的办法只有不让音频播出来
+# （清空 rec 列表或拦 play/start），但那会把随心听整个功能废掉。
+# 该接口也要 MitM（主机名已加 post.soulapp.cn，见下面 [MITM]）。
+# 另外 Apollo 配置里有个 chat_music_bar_v2_open: "true"，是唯一的
+# music bar 开关，但名字带 chat，未必管广场这条，而且改 Apollo
+# 大配置风险高，先不动它。
+#
+# —— 2026-12-06 08:20 更新：用户反馈加了 post.soulapp.cn 到主配置
+# [Mitm]、重启 Loon、杀 Soul 重开后，浮窗横条还在（截图房间已换成
+# “五音不全的阿姨”，说明 App 拉了新数据，不是缓存问题）。
+# popSwitch = 0 这条看起来确实只管广场弹窗，不管这条播放器。
+# 下一步试 Apollo 开关（抓包 777，GET api-ucc.soulapp.cn/app/apollo/config，
+# pageId=PostSquare_Recommend，data.globalConfig.chat_music_bar_v2_open）。
+# jq 已用真实回包验证：只改这一个键 "true"→"false"，其余不动。
+# 注意：名字带 chat，这个开关也可能管聊天页里的音乐条，关掉后
+# 那些地方的音乐条可能也没了——先试试看，有副作用再说。
+# 域名 api-ucc.soulapp.cn 不在主配置 [Mitm] 里，要手动加上，
+# 否则这条改写一样不生效。规则写在下面 [Rewrite] 段里。
+#
+# 广场顶栏音乐角标（抓包 777，2026-12-06 08:04，用户问右上角按钮）：
+# 截图里圆圈中一个音符那个是音乐悬浮球（见上），不是这个角标。
+# 但抓包里同时发现广场顶栏还有个音乐角标按钮，接口是
+# GET post.soulapp.cn/squareCornerConfig，回包 data 里：
+#   leftIcon：音乐图标（nav_icon_music_normal.png），
+#     bizType RANDOM_AUDIO，点进去是随心听
+#     soul://ul.soulapp.cn/ugc/universal/audio
+#   rightIcon：搜索图标，bizType SEARCH
+# 角标图标原图已下载对过：是音符加唱片样式，和悬浮球的
+# “音符在圆圈里”不是同一个图标。
+# 改写一开始是只删 leftIcon（音乐），搜索图标不动，jq 已用抓包 777
+# 真实回包验证。接口域名 post.soulapp.cn 已在下面 [MITM] 里
+# （pop/window/switch 那条加的），不用再加。
+# 2026-12-06 08:07 用户说加上。
+# —— 2026-12-06 08:35 更新：del(.data.leftIcon) 已证实命中（抓包 780
+# 的 replace_response_body_raw 里 leftIcon 已被删掉），但截图里角标
+# 还在。两种可能：一是广场页的角标配置缓存在 App 里没重新拉（780
+# 里 App 只给星球页重新拉了配置，广场页没拉）；二是 App 发现
+# leftIcon 缺失就显示一个默认音乐图标。改成另一招试试：leftIcon
+# 保留，但把 dayUrl / nightUrl 置空——App 有图标配置可读，不会触发
+# 默认图标，但图地址是空的，加载不出图，按钮就显示不出来。
+# 搜索图标不动。jq 已用抓包 780 真实回包验证。
+
+[Rule]
+# URL-REGEX,^https://api-user\.soulapp\.cn/sidebar/config,REJECT
+DOMAIN-SUFFIX,ssp.soulapp.cn,REJECT
+DOMAIN-SUFFIX,s2-cdn.soulapp.cn,REJECT
+
+[Rewrite]
+^https://api-user\.soulapp\.cn/sidebar/config(?:\?.*)?$ response-body-json-jq '.data.bottomFunction = [] | del(.data.topFunction[].functions[] | select(.code == "AI_PARTNER"))'
+^https://chat-live\.soulapp\.cn/official/scene/module(?:\?.*)?$ response-body-json-jq 'del(.data[] | select(.positionDetailCode == "NewUX_Activity_Icon" or .positionDetailCode == "NewUX__BOTTOM_PACKAGE_UI" or .positionDetailCode == "NewUX_BOTTOM_LOTTERY_UI" or .positionDetailCode == "New-Activity-icon" or .positionDetailCode == "CHAT_BOTTOM_PACKAGE_UI" or .positionDetailCode == "CHAT_BOTTOM_LOTTERY_UI" or .positionDetailCode == "GROUP_CHAT_ROOM_BOTTOM_ACTIVITY" or .positionDetailCode == "TOP_RIGHT_CORNER_BANNER_1" or .positionDetailCode == "TOP_RIGHT_CORNER_BANNER_3" or .positionDetailCode == "TOP_RIGHT_CORNER_BANNER_5"))'
+^https://api-user\.soulapp\.cn/furion/position/content(?:\?.*)?$ response-body-json-jq 'del(.data[] | select(.positionDetailCode == "GROUP_MEMBERS_FUN_PLAY_CARD_1" or .positionDetailCode == "GROUP_MEMBERS_FUN_PLAY_CARD_4" or .positionDetailCode == "GROUP_MEMBERS_FUN_PLAY_CARD_6" or .positionDetailCode == "GROUP_MEMBERS_FUN_PLAY_CARD_7" or .positionDetailCode == "GROUP_MEMBERS_FUN_PLAY_CARD_8" or .positionDetailCode == "GROUP_MEMBERS_FLASH_SALE_CARD_12"))'
+^https://api-a\.soulapp\.cn/soul/global/popup/allConfig(?:\?.*)?$ response-body-json-jq 'del(.data.Square_MusicAdviceDialogTask)'
+^https://post\.soulapp\.cn/square/pop/window/switch(?:\?.*)?$ response-body-json-jq '.data.popSwitch = 0'
+^https://post\.soulapp\.cn/squareCornerConfig(?:\?.*)?$ response-body-json-jq '.data.leftIcon.dayUrl = "" | .data.leftIcon.nightUrl = ""'
+^https://api-ucc\.soulapp\.cn/app/apollo/config(?:\?.*)?$ response-body-json-jq '.data.globalConfig.chat_music_bar_v2_open = "false"'
+^https://post\.soulapp\.cn/casual/audio/classify/rec(?:\?.*)?$ response-body-json-jq 'if (.data.data? | type) == "array" then .data.data = [] else . end'
+^https://activity\.soulapp\.cn/activity/limitGift/getIconInfo(?:\?.*)?$ response-body-json-jq 'if .data.hitLimitGiftBag? == 1 then .data.hitLimitGiftBag = 0 | .data.iconStatus = 0 elif .data.iconStatus? == 1 then .data.iconStatus = 0 else . end'
+^https://api-a\.soulapp\.cn/user/chat/package/show(?:\?.*)?$ response-body-json-jq 'if (.data | type) == "object" and .data.packageId == "CHAT_LIMIT_BAG" and .data.title == "群聊首充大礼包" then .data = null else . end'
+^https://activity\.soulapp\.cn/sorcerer/config(?:\?.*)?$ response-body-json-jq 'if .data.name? == "魔法模式" and .data.inEffect? == true then .data.inEffect = false else . end'
+
+[MITM]
+hostname = api-user.soulapp.cn, chat-live.soulapp.cn, api-a.soulapp.cn, post.soulapp.cn, api-ucc.soulapp.cn, activity.soulapp.cn, 47.75.72.47

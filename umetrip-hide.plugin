@@ -1,0 +1,30 @@
+#!name=航旅纵横去榜单
+#!desc=航旅纵横（Umetrip）：动态页热门/风景/盘旋/延误/准点榜只拦榜单回包（航班查询照常）；经验页广场+点评榜整个拦掉不加载。
+#!author=nono
+#!update=2026-12-06
+
+# 功能 1：动态页榜单（热门/风景/盘旋/延误/准点榜）——只拦榜单，不影响查航班
+# 来源：抓包 830。榜单数据在 umeflightstatus.umetrip.com 的
+# /gateway/api/umetrip/native，响应是 protobuf 二进制（非 JSON）。
+# 不能整条 REJECT 该网关（会连带拦掉航班查询，用户 2026-12-06 已反馈
+# “航班无法查询了”），改用 JS 脚本按回包内容判断：含 风景榜/盘旋榜/
+# 延误榜/准点榜/热门航班 的才是榜单回包，返回空包；航班查询、日历、
+# 机场状态不含这些词，原样放行。抓包 830 实测：榜单回包拦掉，
+# 日历与机场状态回包放行。
+# 脚本已改走 GitHub 永久地址（2026-12-08），不会过期。
+
+# 功能 2：经验页（广场 + 点评榜）——整个拦掉
+# 广场（差旅日记/神贴/讨论）与点评榜（航司服务榜/机场设施榜/航线餐食榜/
+# 点评行程/推荐榜单）全走 sns.umetrip.com 的 /gateway/api/umetrip/native。
+# 整条 REJECT，经验页打不开。sns 只服务社交/经验内容，不含航班查询，
+# 拦掉不影响查航班。
+# 注意：底部“经验”按钮本身是 App 原生写死的，网络规则藏不了；点进去是空白。
+
+[Rule]
+URL-REGEX,^https://sns\.umetrip\.com/gateway/api/umetrip/native,REJECT
+
+[Script]
+http-request umeflightstatus\.umetrip\.com/gateway/api/umetrip/native script-path=https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/umetrip-req-rank-v2.js,tag=Umetrip-req-rank-v2,timeout=10
+
+[MITM]
+hostname = umeflightstatus.umetrip.com
