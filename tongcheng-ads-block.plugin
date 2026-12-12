@@ -7,17 +7,18 @@
 
 # 2026-12-11：URL-REGEX,^https://wx\.17u\.cn/flightaggreco/cheapflightapi/recommend/(weekendVacation|recommendByThemeV3),REJECT
 
-URL-REGEX,^https://wx\.17u\.cn/flightedward/jointHoliday/holidayConfig,REJECT
 
 
-URL-REGEX,^https://wx\.17u\.cn/cheapflightapi/recommend/,REJECT
-URL-REGEX,^https://wx\.17u\.cn/cheapflightapi/home/specialFtConfig,REJECT
 
 [Rewrite]/[Script] 转 Loon 3.5.1+ 新版语法，规则内容不变。
 # 一条 URL-REGEX REJECT 原先误放在 [Rewrite] 段（不生效），已移回 [Rule] 段，
 # tcmobileapi 的 apphomeconfig 从此真正被拦（App 改走 wx 版，jq 能改）。
 
 [Rule]
+URL-REGEX,^https://wx\.17u\.cn/cheapflightapi/recommend/,REJECT
+URL-REGEX,^https://wx\.17u\.cn/cheapflightapi/home/specialFtConfig,REJECT
+URL-REGEX,^https://wx\.17u\.cn/flightedward/jointHoliday/holidayConfig,REJECT
+URL-REGEX,^https://wx\.17u\.cn/flightaggreco/cheapflightapi/recommend/(weekendVacation|recommendByThemeV3),REJECT
 URL-REGEX,^https://tcmobileapi\.17usoft\.com/appfeeds/recommend,REJECT
 URL-REGEX,^https://tcmobileapi\.17usoft\.com/appindexnew/index/getsearchboxtext,REJECT
 URL-REGEX,^https://tcmobileapi\.17usoft\.com/content/h5/travelPlaza,REJECT
