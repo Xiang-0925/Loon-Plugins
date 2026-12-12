@@ -10,6 +10,12 @@
 
 
 
+# URL-REGEX,^https://wx\.17u\.cn/cheapflightapi/boomerang/,REJECT
+
+URL-REGEX,^https://wx\.17u\.cn/cheapflightapi/spAd/,REJECT
+
+URL-REGEX,^https://wx\.17u\.cn/cheapflightapi/switch/,REJECT
+
 [Rewrite]/[Script] 转 Loon 3.5.1+ 新版语法，规则内容不变。
 # 一条 URL-REGEX REJECT 原先误放在 [Rewrite] 段（不生效），已移回 [Rule] 段，
 # tcmobileapi 的 apphomeconfig 从此真正被拦（App 改走 wx 版，jq 能改）。
@@ -74,7 +80,11 @@ response if ${url} ~= /^https:\/\/.*\.elong\.com\/hotel\/searchNearbyHotel/ then
 # 2026-12-09：AI 问一问入口试探 = m.ly.com/commonpagenode/config?key=showChatAiDes（抓包 904 回 data:"1"，即显示）。
 # 改成 "0" 试试能不能藏掉浮窗按钮。未验证——如果按钮还在，告诉我，这个接口就不是开关。
 
-# 注意：m.ly.com 需在主配置 [Mitm] hostname 里，否则这条改写不生效。
+# 注意：m.ly.com 需在主配置 # 同程签到（chavyleung）：打开领福利页命中 signIndex 保存请求头，cron 每天 12:05 签到
+request if ${url} ~= /^https:\/\/app\.17u\.cn\/welfarecenter\/index\/signIndex/ then script("https://raw.githubusercontent.com/chavyleung/scripts/master/tongcheng-trip/tongcheng-trip.js") with tag="同程旅行"
+cron "5 12 * * *" script-path=https://raw.githubusercontent.com/chavyleung/scripts/master/tongcheng-trip/tongcheng-trip.js, timeout=300, tag=同程旅行-签到
+
+[Mitm] hostname 里，否则这条改写不生效。
 response if ${url} ~= /^https:\/\/m\.ly\.com\/commonpagenode\/config.*showChatAiDes/ then response.body.mock("json", `{"code":0,"msg":null,"data":"0","meta":{"cost":{"total":1}}}`, 200)
 response if ${url} ~= /^https:\/\/quic-tcmapi\.elong\.com\/hotel\/getIntlLowPrice(?:Entry|HotelPrice)(?:\?|$)/ then response.json.jq(`if (.themeFlightList | type) == "array" then .themeFlightList = [] | .activityJumpUrl = "" else . end`)
 response if ${url} ~= /^https:\/\/wx\.17u\.cn\/apphomeconfig\/relation\/app(?:\?|$)/ then response.json.jq(`(.data.configs.middleModule = {}) | (.data.tabs[0].configs.middleModule = {}) | (walk(if type == "object" and (.showOptions? | type) == "object" then .showOptions |= with_entries(if (.key == "showFlightTools" or .key == "showFlightLower" or .key == "showFlightHoliday") then .value = false else . end) else . end))`)
@@ -110,4 +120,4 @@ response if ${url} ~= /^https:\/\/wx\.17u\.cn\/flightbffv2\/book2\/text\/tips/ t
 response if ${url} ~= /^https:\/\/app\.ly\.com\/miflightapi\/ts\/getSearchDetail/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/tongcheng-flight-insurance.js") with tag="Tongcheng-flight-insurance", timeout=10, requires_body=true
 
 [Mitm]
-hostname = wx.17u.cn, tcmobileapi.17usoft.com, m.17u.cn, quic-tcmapi.elong.com, tcmapiali.elong.com, tcmapitxy.elong.com, tcmapiidc1.elong.com, tcmapi.elong.com, app.ly.com, m.ly.com
+hostname = wx.17u.cn, tcmobileapi.17usoft.com, m.17u.cn, quic-tcmapi.elong.com, tcmapiali.elong.com, tcmapitxy.elong.com, tcmapiidc1.elong.com, tcmapi.elong.com, app.ly.com, m.ly.com, app.17u.cn
