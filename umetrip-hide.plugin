@@ -47,7 +47,7 @@ request if ${url} ~= /^https?:\/\/oss\.umetrip\.com\/fs\/advert\/polite/ then re
 
 [Script]
 request if ${url} ~= /umeflightstatus\.umetrip\.com\/gateway\/api\/umetrip\/native/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/umetrip-req-rank-v2.js") with tag="Umetrip-req-rank-v2", timeout=10
-response if ${url} ~= /^https?:\/\/(bkclient|umerp|home|umehome|sns|appmsg|airticket|hotel|train)\.umetrip\.com(\.cn)?\/gateway\/api\/umetrip\/native(?:\?.*)?$/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/umetrip-trim.js") with tag="Umetrip-home-my-trim", timeout=30, requires_body=true, binary_body_mode=true
+response if ${url} ~= /^https?:\/\/(bkclient|umerp|home|umehome|sns|appmsg|airticket|hotel|train|car)\.umetrip\.com(\.cn)?\/gateway\/api\/umetrip\/native(?:\?.*)?$/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/umetrip-trim.js") with tag="Umetrip-home-my-trim", timeout=30, requires_body=true, binary_body_mode=true
 
 [Mitm]
-hostname = umeflightstatus.umetrip.com, umerp.umetrip.com, umerp.umetrip.com.cn, home.umetrip.com, bkclient.umetrip.com.cn, discardrp.umetrip.com, startup.umetrip.com, oss.umetrip.com, umehome.umetrip.com, sns.umetrip.com, appmsg.umetrip.com, airticket.umetrip.com, hotel.umetrip.com, train.umetrip.com
+hostname = umeflightstatus.umetrip.com, umerp.umetrip.com, umerp.umetrip.com.cn, home.umetrip.com, bkclient.umetrip.com.cn, discardrp.umetrip.com, startup.umetrip.com, oss.umetrip.com, umehome.umetrip.com, sns.umetrip.com, appmsg.umetrip.com, airticket.umetrip.com, hotel.umetrip.com, train.umetrip.com, car.umetrip.com
