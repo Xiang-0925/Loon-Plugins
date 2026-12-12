@@ -224,7 +224,12 @@
 
 [Rule]
 # URL-REGEX,^https://api-user\.soulapp\.cn/sidebar/config,REJECT
+# 开屏广告走 ssp.soulapp.cn（抓包 962 实锤：BSoul 礼包推广 3 秒）。
+# 注意：主配置里若有 DOMAIN-SUFFIX,soulapp.cn,PROXY 这类整站规则，
+# 本地规则优先级高于插件，会盖掉下面的 REJECT——把那条改成只代理
+# china-img.soulapp.cn，或在本插件规则之上加 DOMAIN,ssp.soulapp.cn,REJECT。
 DOMAIN-SUFFIX,ssp.soulapp.cn,REJECT
+DOMAIN-SUFFIX,soul-ad.soulapp.cn,REJECT
 DOMAIN-SUFFIX,s2-cdn.soulapp.cn,REJECT
 
 [Rewrite]
