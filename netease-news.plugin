@@ -1,6 +1,8 @@
 #!name = 网易新闻
 #!desc = 网易新闻合集：屏蔽视频流/社区接口与视频文件，隐藏直播频道，精简“我的”页
 #!author = nono
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-11
 #!system = ios
 
 # 2026-12-05 合并：把之前分散的几个网易插件全部并进这一个，只装这一个就行。
@@ -73,6 +75,11 @@
 # hostname 行要包含 gw.m.163.com 和 c.m.163.com（插件自带的不一定合并
 # 进来，之前 Soul 那次就是这个坑）；杀掉网易重开验证。
 
+# 2026-12-11：[Script] 转 Loon 3.5.1+ 新版语法（旧 http-response 官方不在兼容范围）。
+# 旧改写行带 QX 的 url 字样、一直没生效，且与脚本重复——生效反而会顶掉脚本
+# （我的圈子开关、评论区、底部栏精简都会丢），已删 7 条；只留 quote/comment/count
+# 一条 reject_dict（无脚本覆盖，首次生效）。
+
 [Rule]
 URL-REGEX,^https?://(?:b-)?gw\.m\.163\.com/nc/api/v2/feed/dynamic/video-normal-list,REJECT
 URL-REGEX,^https?://(?:b-)?gw\.m\.163\.com/nc/api/v1/feed/dynamic/video-channel-list,REJECT
@@ -89,22 +96,15 @@ DOMAIN,flv0.bn.netease.com,REJECT
 # 该板块直接不渲染。注意跟贴热议榜不能用这招——comments/detail 里还有全部评论，
 # 整包回空会把评论一起清掉，那个还得靠脚本只删 rankingList。
 [Rewrite]
-^https?:\/\/gw\.m\.163\.com\/nc\/api\/v1\/article\/query-search-words url reject-dict
-^https?:\/\/gw\.m\.163\.com\/gentie-web\/api\/v\d+\/products\/[^\/]+\/threads\/[^\/]+\/app\/comments\/detail url reject-dict
-^https?:\/\/gw\.m\.163\.com\/gentie-web\/api\/v\d+\/quote\/comment\/count url reject-dict
+request if ${url} ~= /^https?:\/\/gw\.m\.163\.com\/gentie-web\/api\/v\d+\/quote\/comment\/count/ then reject_dict(200)
 
 # “我的”页（2026-12-08 补 [Rewrite] 版；JS 脚本在抓包 877、878 里一次都没触发，
 # 改走 [Rewrite]，只删指定字段，其余不动）
 # VIP 横幅（畅享5万+付费内容 / 去解锁）
-^https?:\/\/gw\.m\.163\.com\/commons-user-config\/api\/v2\/commons\/config\/user\/global url response-body-json-del data.vipGuideText.type1
 # 签到模块（连续签到0天 / 立即签到）
-^https?:\/\/gw\.m\.163\.com\/commons-user-main\/api\/v1\/commons\/user\/profile\/signTask url reject-dict
 # 创作中心（创作首页 / 内容管理 / 数据统计 / 草稿箱）
-^https?:\/\/gw\.m\.163\.com\/commons-user-main\/api\/v1\/commons\/user\/profile\/main url response-body-json-del data.creativeCenter
 # 萌芽计划横幅
-^https?:\/\/c\.m\.163\.com\/nc\/gl\/newsclient\/ft\? url response-body-json-del features.pc_activity_banner_1
 # 全部服务里的动态入口（用户共建、AI日历、京东特供、数字藏品、每日竞猜、抢车位、拆楼大战）
-^https?:\/\/c\.m\.163\.com\/nc\/gl\/newsclient\/ft\? url response-body-json-del features.mycenter_funclist_config
 
 # ===== “我的”页精简（2026-12-07 抓包 848）=====
 # 之前 [Rewrite] 的三条 jq 在 848 里一条都没触发（三个接口都没有 replace 文件），
@@ -123,13 +123,13 @@ DOMAIN,flv0.bn.netease.com,REJECT
 # 过期不影响已装的，2026-12-09 之后重装需重新上传。
 
 [Script]
-http-response ^https://gw\.m\.163\.com/(commons-user-config/api/v2/commons/config/user/global|commons-user-main/api/v1/commons/user/profile/(main|signTask)), requires-body=true, script-path=https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/netease-my-page.js, tag=网易新闻我的页精简
+response if ${url} ~= /^https:\/\/gw\.m\.163\.com\/(commons-user-config\/api\/v2\/commons\/config\/user\/global|commons-user-main\/api\/v1\/commons\/user\/profile\/(main|signTask))/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/netease-my-page.js") with tag="网易新闻我的页精简", requires_body=true
 # ===== 文章页模块隐藏（2026-12-07 抓包 864 验证）=====
 # 大家都在搜：query-search-words 回包 data.items 清空（两个热搜词没了）。
 # 跟贴热议榜：comments/detail 回包 data.rankingList 整个删掉，评论本身不动。
 # 脚本已用 864 真实回包验过。托管在 Muse 临时存储，2026-12-09 22:20 UTC 过期；
 # 装好后 Loon 本地有缓存，过期不影响已装的，2026-12-09 之后重装需重新上传。
-http-response ^https://gw\.m\.163\.com/(nc/api/v1/article/query-search-words|gentie-web/api/v3/products/.*/app/comments/detail), requires-body=true, script-path=https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/netease-article-modules.js, tag=网易新闻文章页模块隐藏
+response if ${url} ~= /^https:\/\/gw\.m\.163\.com\/(nc\/api\/v1\/article\/query-search-words|gentie-web\/api\/v3\/products\/.*\/app\/comments\/detail)/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/netease-article-modules.js") with tag="网易新闻文章页模块隐藏", requires_body=true
 # ===== [Rewrite] jq 改写转脚本（2026-12-07）=====
 # 原来 [Rewrite] 的 6 条 jq（顶部频道 topicsetList、ft 配置、热搜词 hot-word、
 # 分类横幅 tabList、相关主题 relatedMotifList、消息气泡 homeunreadbubble）改走这一个脚本。
@@ -138,8 +138,8 @@ http-response ^https://gw\.m\.163\.com/(nc/api/v1/article/query-search-words|gen
 # （抓包 865 证实：同一条规则里 ft、hot-word、气泡触发了，topicsetList 没触发）。
 # 托管在 Muse 临时存储，2026-12-09 22:23 UTC 过期；装好后 Loon 本地有缓存，
 # 过期不影响已装的，2026-12-09 之后重装需重新上传。
-http-response ^https://(?:b-)?gw\.m\.163\.com/nc-gateway/api/v1/topicset/ios/topicsetList, requires-body=true, script-path=https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/netease-rewrite.js, tag=网易新闻顶部频道
-http-response ^https://(?:(?:b-)?gw\.m\.163\.com/(?:nc/api/v1/search/hot-word|nc-reader/api/v2/category/tabList|nc-reader/api/v1/motif/action/relatedMotifList|nc-notify/api/v1/notify/homeunreadbubble)|c\.m\.163\.com/nc/gl/newsclient/ft), requires-body=true, script-path=https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/netease-rewrite.js, tag=网易新闻改写脚本
+response if ${url} ~= /^https:\/\/(?:b-)?gw\.m\.163\.com\/nc-gateway\/api\/v1\/topicset\/ios\/topicsetList/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/netease-rewrite.js") with tag="网易新闻顶部频道", requires_body=true
+response if ${url} ~= /^https:\/\/(?:(?:b-)?gw\.m\.163\.com\/(?:nc\/api\/v1\/search\/hot-word|nc-reader\/api\/v2\/category\/tabList|nc-reader\/api\/v1\/motif\/action\/relatedMotifList|nc-notify\/api\/v1\/notify\/homeunreadbubble)|c\.m\.163\.com\/nc\/gl\/newsclient\/ft)/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/netease-rewrite.js") with tag="网易新闻改写脚本", requires_body=true
 
 [Mitm]
 hostname = gw.m.163.com, b-gw.m.163.com, c.m.163.com

@@ -1,6 +1,8 @@
 #!name = 联通精简
 #!desc = 隐藏中国联通 App 首页与“我的”页全部可拦模块（含钱包、积分）；屏蔽 AI 客服通通与悬浮按钮
 #!author = nono
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-11
 #!system = ios
 
 # 中国联通 App ChinaUnicom4.x，iOS 27.3。
@@ -115,6 +117,8 @@
 #   要含 m.client.10010.com, m.10010.com；再杀联通重开验证。
 # 想恢复某块，把对应改写行注释掉（行首加 #）再重装。
 
+# 2026-12-11：[Rewrite] 转 Loon 3.5.1+ 新版语法，规则内容不变。
+
 [Rule]
 DOMAIN-SUFFIX,cc.10010.com,REJECT
 URL-REGEX,^https://card\.10010\.com/terminalPro/homepage,REJECT
@@ -122,33 +126,33 @@ URL-REGEX,^https://m\.client\.10010\.com/clientIndex/api/v1/index/getLiveLink,RE
 URL-REGEX,^https://m\.client\.10010\.com/mobileService/activity/homePopUpActivityNew\.htm,REJECT
 
 [Rewrite]
-^https://m\.client\.10010\.com/search_service/search/searchScrollWord(?:\?.*)?$ response-body-json-jq '. as $o | reduce (keys_unsorted[] | select(. != "code" and . != "message")) as $k ($o; .[$k] = [])'
-^https://m\.client\.10010\.com/clientIndex/api/v1/index/queryIndexCfig(?:/.*)?$ response-body-json-jq '.data.indexHeadTabOpenFlag = false | .data.indexSelectedTabOpenFlag = false | .data.kaiPingShowFlag = 0 | .data.signUrl = "" | .data.signImg = "" | .data.signedImg = "" | .data.signDiffImg = "" | .data.blackBarOpenFlag = false | .data.esimIphoneTitle = "" | .data.esimIphoneJumpUrl = "" | .data.esimPadTitle = "" | .data.esimPadJumpUrl = "" | .data.esimPadSwitchFlag = "0"'
-^https://m\.client\.10010\.com/clientIndex/v1/api/query517Active(?:\?.*)?$ response-body-json-jq '.data.carouselFlag = false | .data.central = []'
-^https://m\.client\.10010\.com/clientIndex/api/v1/index/queryIndexExclusiveOffers(?:/.*)?$ response-body-json-jq '.data.title = "" | .data.viceTitle = "" | .data.broadbandContent = ""'
-^https://m\.client\.10010\.com/mobileserviceNine/api/v1/homeService/getServiceHomeMarketingBits(?:\?.*)?$ response-body-json-jq '.data.hiddenTop = true | .data.hiddenBottom = true | .data.topList = [] | .data.bottomList = []'
-^https://m\.client\.10010\.com/clientIndex/v1/api/serviceReminder(?:\?.*)?$ response-body-json-jq '.data = {}'
-^https://m\.client\.10010\.com/clientIndex/v1/api/queryBroadbandRenewalData(?:\?.*)?$ response-body-json-jq '.data = {}'
-^https://m\.10010\.com/mall-access/mall/homePage/brandFloor(?:\?.*)?$ response-body-json-jq '.data = []'
-^https://m\.10010\.com/mall-order/query/newFirstPage(?:\?.*)?$ response-body-json-jq '.data = {}'
-^https://m\.client\.10010\.com/clientIndex/api/v1/index/queryIndexWaterfall(?:/.*)?$ response-body-json-jq '.data.scoreSwitch = false'
-^https://m\.client\.10010\.com/clientIndex/v1/api/queryPushMessage(?:\?.*)?$ response-body-json-jq '.data.respBody.announcementData = []'
-^https://m\.client\.10010\.com/getDataFromService\?.*methodType=topAdGet.*$ response-body-json-jq '.data = []'
-^https://m\.10010\.com/decoration-data/scaffold/queryNewHomePageidShowData(?:\?.*)?$ response-body-json-jq '.data |= map(.pageContent |= map(select(.name == "金刚区模块")))'
-^https://m\.client\.10010\.com/clientIndex/api/v1/index/queryOMO(?:/.*)?$ response-body-json-jq '.data.omoOpenFlag = 0 | .data.omoCarousel = 0 | .data.queryOMOHotRecommendDataFlag = false'
-^https://m\.client\.10010\.com/clientIndex/homefusion/fuInter(?:\?.*)?$ response-body-json-jq '.["HomeFusion.backGroundQuery"].result = [] | .["HomeFusion.fuchuangAdv_A8"].advCntList = []'
-^https://m\.client\.10010\.com/mobileserviceimportant/customer/querySmartServicekhd\.htm(?:\?.*)?$ response-body-json-jq '.data = {}'
-^https://m\.client\.10010\.com/clientMyPage/v1/api/myWallet(?:\?.*)?$ response-body-json-jq '.data.payShowFlag = false | .data.firstPlace = {} | .data.secendPlace = {} | .data.thirdPlace = {} | .data.fourPlace = {}'
-^https://m\.client\.10010\.com/clientMyPage/v1/api/myPoints(?:\?.*)?$ response-body-json-jq '.data.myPointsShowFlag = false | .data.goodsList = [] | .data.availablescore = 0'
-^https://m\.client\.10010\.com/clientMyPage/v1/api/myColorfulRingtone(?:\?.*)?$ response-body-json-jq '.data.goodsList = [] | .data.showFlag = false'
-^https://m\.client\.10010\.com/clientMyPage/v1/api/myRecommend(?:\?.*)?$ response-body-json-jq '.data.myRecommendShowFlag = false'
-^https://m\.client\.10010\.com/clientMyPage/v1/api/copywritingAdvertisement(?:\?.*)?$ response-body-json-jq '.data.pageList = []'
-^https://m\.client\.10010\.com/clientMyPage/v1/api/aggregateFloorConfig(?:\?.*)?$ response-body-json-jq '.data.moduleFlag = false | .data.moduleConfigFlag = false'
-^https://m\.client\.10010\.com/clientMyPage/v1/api/aggregateFloorData(?:\?.*)?$ response-body-json-jq '.data = {}'
-^https://m\.client\.10010\.com/clientMyPage/v1/api/newUserInfo(?:\?.*)?$ response-body-json-jq '.data.myPackageConfiguration = {} | .data.userInfoData = {} | .data.contractBuriedPointVO = {}'
-^https://m\.client\.10010\.com/clientMyPage/v1/api/precisionKeyAndActivity(?:\?.*)?$ response-body-json-jq '.data = {}'
-^https://m\.client\.10010\.com/clientMyPage/v1/api/getDeviceInfo(?:\?.*)?$ response-body-json-jq '.data.showRedDotFlag = "0" | .data.rightData = [] | .data.leftData.deviceMarketShow = false'
-^https://m\.client\.10010\.com/mobileService/activity/getClientNoticeProIds\.htm(?:\?.*)?$ response-body-json-jq '.data.ids = [] | .data.count = 0'
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/search_service\/search\/searchScrollWord(?:\?.*)?$/ then response.json.jq(`. as $o | reduce (keys_unsorted[] | select(. != "code" and . != "message")) as $k ($o; .[$k] = [])`)
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/clientIndex\/api\/v1\/index\/queryIndexCfig(?:\/.*)?$/ then response.json.jq(`.data.indexHeadTabOpenFlag = false | .data.indexSelectedTabOpenFlag = false | .data.kaiPingShowFlag = 0 | .data.signUrl = "" | .data.signImg = "" | .data.signedImg = "" | .data.signDiffImg = "" | .data.blackBarOpenFlag = false | .data.esimIphoneTitle = "" | .data.esimIphoneJumpUrl = "" | .data.esimPadTitle = "" | .data.esimPadJumpUrl = "" | .data.esimPadSwitchFlag = "0"`)
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/clientIndex\/v1\/api\/query517Active(?:\?.*)?$/ then response.json.jq(`.data.carouselFlag = false | .data.central = []`)
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/clientIndex\/api\/v1\/index\/queryIndexExclusiveOffers(?:\/.*)?$/ then response.json.jq(`.data.title = "" | .data.viceTitle = "" | .data.broadbandContent = ""`)
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/mobileserviceNine\/api\/v1\/homeService\/getServiceHomeMarketingBits(?:\?.*)?$/ then response.json.jq(`.data.hiddenTop = true | .data.hiddenBottom = true | .data.topList = [] | .data.bottomList = []`)
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/clientIndex\/v1\/api\/serviceReminder(?:\?.*)?$/ then response.json.jq(`.data = {}`)
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/clientIndex\/v1\/api\/queryBroadbandRenewalData(?:\?.*)?$/ then response.json.jq(`.data = {}`)
+response if ${url} ~= /^https:\/\/m\.10010\.com\/mall-access\/mall\/homePage\/brandFloor(?:\?.*)?$/ then response.json.jq(`.data = []`)
+response if ${url} ~= /^https:\/\/m\.10010\.com\/mall-order\/query\/newFirstPage(?:\?.*)?$/ then response.json.jq(`.data = {}`)
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/clientIndex\/api\/v1\/index\/queryIndexWaterfall(?:\/.*)?$/ then response.json.jq(`.data.scoreSwitch = false`)
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/clientIndex\/v1\/api\/queryPushMessage(?:\?.*)?$/ then response.json.jq(`.data.respBody.announcementData = []`)
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/getDataFromService\?.*methodType=topAdGet.*$/ then response.json.jq(`.data = []`)
+response if ${url} ~= /^https:\/\/m\.10010\.com\/decoration-data\/scaffold\/queryNewHomePageidShowData(?:\?.*)?$/ then response.json.jq(`.data |= map(.pageContent |= map(select(.name == "金刚区模块")))`)
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/clientIndex\/api\/v1\/index\/queryOMO(?:\/.*)?$/ then response.json.jq(`.data.omoOpenFlag = 0 | .data.omoCarousel = 0 | .data.queryOMOHotRecommendDataFlag = false`)
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/clientIndex\/homefusion\/fuInter(?:\?.*)?$/ then response.json.jq(`.["HomeFusion.backGroundQuery"].result = [] | .["HomeFusion.fuchuangAdv_A8"].advCntList = []`)
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/mobileserviceimportant\/customer\/querySmartServicekhd\.htm(?:\?.*)?$/ then response.json.jq(`.data = {}`)
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/clientMyPage\/v1\/api\/myWallet(?:\?.*)?$/ then response.json.jq(`.data.payShowFlag = false | .data.firstPlace = {} | .data.secendPlace = {} | .data.thirdPlace = {} | .data.fourPlace = {}`)
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/clientMyPage\/v1\/api\/myPoints(?:\?.*)?$/ then response.json.jq(`.data.myPointsShowFlag = false | .data.goodsList = [] | .data.availablescore = 0`)
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/clientMyPage\/v1\/api\/myColorfulRingtone(?:\?.*)?$/ then response.json.jq(`.data.goodsList = [] | .data.showFlag = false`)
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/clientMyPage\/v1\/api\/myRecommend(?:\?.*)?$/ then response.json.jq(`.data.myRecommendShowFlag = false`)
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/clientMyPage\/v1\/api\/copywritingAdvertisement(?:\?.*)?$/ then response.json.jq(`.data.pageList = []`)
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/clientMyPage\/v1\/api\/aggregateFloorConfig(?:\?.*)?$/ then response.json.jq(`.data.moduleFlag = false | .data.moduleConfigFlag = false`)
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/clientMyPage\/v1\/api\/aggregateFloorData(?:\?.*)?$/ then response.json.jq(`.data = {}`)
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/clientMyPage\/v1\/api\/newUserInfo(?:\?.*)?$/ then response.json.jq(`.data.myPackageConfiguration = {} | .data.userInfoData = {} | .data.contractBuriedPointVO = {}`)
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/clientMyPage\/v1\/api\/precisionKeyAndActivity(?:\?.*)?$/ then response.json.jq(`.data = {}`)
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/clientMyPage\/v1\/api\/getDeviceInfo(?:\?.*)?$/ then response.json.jq(`.data.showRedDotFlag = "0" | .data.rightData = [] | .data.leftData.deviceMarketShow = false`)
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/mobileService\/activity\/getClientNoticeProIds\.htm(?:\?.*)?$/ then response.json.jq(`.data.ids = [] | .data.count = 0`)
 
-[MITM]
+[Mitm]
 hostname = m.client.10010.com, m.10010.com

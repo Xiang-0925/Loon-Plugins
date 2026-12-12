@@ -1,6 +1,8 @@
 #!name = Soul 侧边栏模块隐藏
 #!desc = 隐藏 Soul 侧边栏底部模块 + 顶部虚拟AI好友 + 语音房底部入口 + 房间推广卡片，屏蔽 Soul 广告系统与 H5 活动页面
 #!author = nono
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-11
 #!system = ios
 
 # 合并（2026-12-06 10:28，用户发来三个插件让合并）：
@@ -217,23 +219,25 @@
 # 默认图标，但图地址是空的，加载不出图，按钮就显示不出来。
 # 搜索图标不动。jq 已用抓包 780 真实回包验证。
 
+# 2026-12-11：[Rewrite] 转 Loon 3.5.1+ 新版语法，规则内容不变。
+
 [Rule]
 # URL-REGEX,^https://api-user\.soulapp\.cn/sidebar/config,REJECT
 DOMAIN-SUFFIX,ssp.soulapp.cn,REJECT
 DOMAIN-SUFFIX,s2-cdn.soulapp.cn,REJECT
 
 [Rewrite]
-^https://api-user\.soulapp\.cn/sidebar/config(?:\?.*)?$ response-body-json-jq '.data.bottomFunction = [] | del(.data.topFunction[].functions[] | select(.code == "AI_PARTNER"))'
-^https://chat-live\.soulapp\.cn/official/scene/module(?:\?.*)?$ response-body-json-jq 'del(.data[] | select(.positionDetailCode == "NewUX_Activity_Icon" or .positionDetailCode == "NewUX__BOTTOM_PACKAGE_UI" or .positionDetailCode == "NewUX_BOTTOM_LOTTERY_UI" or .positionDetailCode == "New-Activity-icon" or .positionDetailCode == "CHAT_BOTTOM_PACKAGE_UI" or .positionDetailCode == "CHAT_BOTTOM_LOTTERY_UI" or .positionDetailCode == "GROUP_CHAT_ROOM_BOTTOM_ACTIVITY" or .positionDetailCode == "TOP_RIGHT_CORNER_BANNER_1" or .positionDetailCode == "TOP_RIGHT_CORNER_BANNER_3" or .positionDetailCode == "TOP_RIGHT_CORNER_BANNER_5"))'
-^https://api-user\.soulapp\.cn/furion/position/content(?:\?.*)?$ response-body-json-jq 'del(.data[] | select(.positionDetailCode == "GROUP_MEMBERS_FUN_PLAY_CARD_1" or .positionDetailCode == "GROUP_MEMBERS_FUN_PLAY_CARD_4" or .positionDetailCode == "GROUP_MEMBERS_FUN_PLAY_CARD_6" or .positionDetailCode == "GROUP_MEMBERS_FUN_PLAY_CARD_7" or .positionDetailCode == "GROUP_MEMBERS_FUN_PLAY_CARD_8" or .positionDetailCode == "GROUP_MEMBERS_FLASH_SALE_CARD_12"))'
-^https://api-a\.soulapp\.cn/soul/global/popup/allConfig(?:\?.*)?$ response-body-json-jq 'del(.data.Square_MusicAdviceDialogTask)'
-^https://post\.soulapp\.cn/square/pop/window/switch(?:\?.*)?$ response-body-json-jq '.data.popSwitch = 0'
-^https://post\.soulapp\.cn/squareCornerConfig(?:\?.*)?$ response-body-json-jq '.data.leftIcon.dayUrl = "" | .data.leftIcon.nightUrl = ""'
-^https://api-ucc\.soulapp\.cn/app/apollo/config(?:\?.*)?$ response-body-json-jq '.data.globalConfig.chat_music_bar_v2_open = "false"'
-^https://post\.soulapp\.cn/casual/audio/classify/rec(?:\?.*)?$ response-body-json-jq 'if (.data.data? | type) == "array" then .data.data = [] else . end'
-^https://activity\.soulapp\.cn/activity/limitGift/getIconInfo(?:\?.*)?$ response-body-json-jq 'if .data.hitLimitGiftBag? == 1 then .data.hitLimitGiftBag = 0 | .data.iconStatus = 0 elif .data.iconStatus? == 1 then .data.iconStatus = 0 else . end'
-^https://api-a\.soulapp\.cn/user/chat/package/show(?:\?.*)?$ response-body-json-jq 'if (.data | type) == "object" and .data.packageId == "CHAT_LIMIT_BAG" and .data.title == "群聊首充大礼包" then .data = null else . end'
-^https://activity\.soulapp\.cn/sorcerer/config(?:\?.*)?$ response-body-json-jq 'if .data.name? == "魔法模式" and .data.inEffect? == true then .data.inEffect = false else . end'
+response if ${url} ~= /^https:\/\/api-user\.soulapp\.cn\/sidebar\/config(?:\?.*)?$/ then response.json.jq(`.data.bottomFunction = [] | del(.data.topFunction[].functions[] | select(.code == "AI_PARTNER"))`)
+response if ${url} ~= /^https:\/\/chat-live\.soulapp\.cn\/official\/scene\/module(?:\?.*)?$/ then response.json.jq(`del(.data[] | select(.positionDetailCode == "NewUX_Activity_Icon" or .positionDetailCode == "NewUX__BOTTOM_PACKAGE_UI" or .positionDetailCode == "NewUX_BOTTOM_LOTTERY_UI" or .positionDetailCode == "New-Activity-icon" or .positionDetailCode == "CHAT_BOTTOM_PACKAGE_UI" or .positionDetailCode == "CHAT_BOTTOM_LOTTERY_UI" or .positionDetailCode == "GROUP_CHAT_ROOM_BOTTOM_ACTIVITY" or .positionDetailCode == "TOP_RIGHT_CORNER_BANNER_1" or .positionDetailCode == "TOP_RIGHT_CORNER_BANNER_3" or .positionDetailCode == "TOP_RIGHT_CORNER_BANNER_5"))`)
+response if ${url} ~= /^https:\/\/api-user\.soulapp\.cn\/furion\/position\/content(?:\?.*)?$/ then response.json.jq(`del(.data[] | select(.positionDetailCode == "GROUP_MEMBERS_FUN_PLAY_CARD_1" or .positionDetailCode == "GROUP_MEMBERS_FUN_PLAY_CARD_4" or .positionDetailCode == "GROUP_MEMBERS_FUN_PLAY_CARD_6" or .positionDetailCode == "GROUP_MEMBERS_FUN_PLAY_CARD_7" or .positionDetailCode == "GROUP_MEMBERS_FUN_PLAY_CARD_8" or .positionDetailCode == "GROUP_MEMBERS_FLASH_SALE_CARD_12"))`)
+response if ${url} ~= /^https:\/\/api-a\.soulapp\.cn\/soul\/global\/popup\/allConfig(?:\?.*)?$/ then response.json.jq(`del(.data.Square_MusicAdviceDialogTask)`)
+response if ${url} ~= /^https:\/\/post\.soulapp\.cn\/square\/pop\/window\/switch(?:\?.*)?$/ then response.json.jq(`.data.popSwitch = 0`)
+response if ${url} ~= /^https:\/\/post\.soulapp\.cn\/squareCornerConfig(?:\?.*)?$/ then response.json.jq(`.data.leftIcon.dayUrl = "" | .data.leftIcon.nightUrl = ""`)
+response if ${url} ~= /^https:\/\/api-ucc\.soulapp\.cn\/app\/apollo\/config(?:\?.*)?$/ then response.json.jq(`.data.globalConfig.chat_music_bar_v2_open = "false"`)
+response if ${url} ~= /^https:\/\/post\.soulapp\.cn\/casual\/audio\/classify\/rec(?:\?.*)?$/ then response.json.jq(`if (.data.data? | type) == "array" then .data.data = [] else . end`)
+response if ${url} ~= /^https:\/\/activity\.soulapp\.cn\/activity\/limitGift\/getIconInfo(?:\?.*)?$/ then response.json.jq(`if .data.hitLimitGiftBag? == 1 then .data.hitLimitGiftBag = 0 | .data.iconStatus = 0 elif .data.iconStatus? == 1 then .data.iconStatus = 0 else . end`)
+response if ${url} ~= /^https:\/\/api-a\.soulapp\.cn\/user\/chat\/package\/show(?:\?.*)?$/ then response.json.jq(`if (.data | type) == "object" and .data.packageId == "CHAT_LIMIT_BAG" and .data.title == "群聊首充大礼包" then .data = null else . end`)
+response if ${url} ~= /^https:\/\/activity\.soulapp\.cn\/sorcerer\/config(?:\?.*)?$/ then response.json.jq(`if .data.name? == "魔法模式" and .data.inEffect? == true then .data.inEffect = false else . end`)
 
-[MITM]
+[Mitm]
 hostname = api-user.soulapp.cn, chat-live.soulapp.cn, api-a.soulapp.cn, post.soulapp.cn, api-ucc.soulapp.cn, activity.soulapp.cn, 47.75.72.47

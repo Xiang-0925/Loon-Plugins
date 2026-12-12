@@ -1,7 +1,8 @@
-#!name=滴滴出行
-#!desc=滴滴出行去广告与精简：拦广告/活动接口，精简我的页、首页导航、钱包与行程中页面。
-#!author=怎么肥事（原 QX snippet）；Loon 转换：nono
-#!update=2026-12-06
+#!name = 滴滴出行
+#!desc = 滴滴出行去广告与精简：拦广告/活动接口，精简我的页、首页导航、钱包与行程中页面。
+#!author = 怎么肥事（原 QX snippet）；Loon 转换：nono
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-11
 
 # 来源：https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/Didichuxing.snippet
 # （原作者：怎么肥事，更新 2026-6-13；QX snippet 格式）
@@ -19,6 +20,10 @@
 #
 # 主配置 [Mitm] 的 hostname 行也要加上下面 [MITM] 里这串域名/IP。
 # [MITM] 里含 IP 通配段（如 117.51.168.*）：Loon 是否支持未验证，若报错只留域名。
+
+# 2026-12-11：[Rewrite]/[Script] 转 Loon 3.5.1+ 新版语法。旧改写行带 QX 的 url 字样、
+# 在 Loon 里一直没生效，去掉后 23 条 jq 改写首次真正生效；api-hk 打车首页那条 jq
+# 与脚本重复（脚本还清 layout.order），已删，保留脚本。
 
 [Rule]
 # --- 域名拦截 ---
@@ -68,42 +73,41 @@ URL-REGEX,^https://conf-hk\.diditaxi\.com\.cn/ota/na/yuantu/infoList,REJECT
 
 [Rewrite]
 # 我的页布局：layout.order 只留 3 张卡；钱包卡 view_info 只留“优惠卡券”；删营销/会员/工具/小组件 4 个实例
-^https://common\.diditaxi\.com\.cn/common/v[5-9]/usercenter/layout url response-body-json-jq '.data.layout.order |= map(select(. == "center_base_info_card" or . == "center_order_related_card" or . == "center_wallet_finance_card")) | (.data.instances.center_wallet_finance_card.data.view_info |= map(select(.title == "优惠卡券"))) | del(.data.instances.center_marketing_card, .data.instances.center_member_card, .data.instances.center_tool_card, .data.instances.center_widget_list)'
+response if ${url} ~= /^https:\/\/common\.diditaxi\.com\.cn\/common\/v[5-9]\/usercenter\/layout/ then response.json.jq(`.data.layout.order |= map(select(. == "center_base_info_card" or . == "center_order_related_card" or . == "center_wallet_finance_card")) | (.data.instances.center_wallet_finance_card.data.view_info |= map(select(.title == "优惠卡券"))) | del(.data.instances.center_marketing_card, .data.instances.center_member_card, .data.instances.center_tool_card, .data.instances.center_widget_list)`)
 # 我的页卡片：删“天天领福利/金融服务/更多服务/企业服务/安全中心”；钱包卡只留“优惠券”；bottom_items 只留“省钱套餐/出行里程”
-^https://common\.diditaxi\.com\.cn/common/v\d/usercenter/me url response-body-json-jq '.data.cards |= (map(select(.title != "天天领福利" and .title != "金融服务" and .title != "更多服务" and .title != "企业服务" and .title != "安全中心")) | map(if .tag == "wallet" then (.items |= map(select(.title == "优惠券"))) | (if .card_type == 4 then .bottom_items |= map(select(.title == "省钱套餐" or .title == "出行里程")) else . end) else . end))'
+response if ${url} ~= /^https:\/\/common\.diditaxi\.com\.cn\/common\/v\d\/usercenter\/me/ then response.json.jq(`.data.cards |= (map(select(.title != "天天领福利" and .title != "金融服务" and .title != "更多服务" and .title != "企业服务" and .title != "安全中心")) | map(if .tag == "wallet" then (.items |= map(select(.title == "优惠券"))) | (if .card_type == 4 then .bottom_items |= map(select(.title == "省钱套餐" or .title == "出行里程")) else . end) else . end))`)
 # 首页核心：顶部导航只留打车/代驾/单车/车主/更多；底部导航只留首页相关 3 项；顶部快捷入口删“旅行/车主”
-^https://conf\.diditaxi\.com\.cn/homepage/v\d/core url response-body-json-jq '.data.order_cards.nav_list_card.data |= map(select(.nav_id == "dache_anycar" or .nav_id == "driverservice" or .nav_id == "bike" or .nav_id == "carmate" or .nav_id == "nav_more_v3")) | .data.disorder_cards.bottom_nav_list.data |= map(select(.id == "v6x_home" or .id == "home_page" or .id == "user_center")) | .data.disorder_cards.top_nav_list.data.top_nav_info |= map(select(.name != "旅行" and .name != "车主"))'
+response if ${url} ~= /^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v\d\/core/ then response.json.jq(`.data.order_cards.nav_list_card.data |= map(select(.nav_id == "dache_anycar" or .nav_id == "driverservice" or .nav_id == "bike" or .nav_id == "carmate" or .nav_id == "nav_more_v3")) | .data.disorder_cards.bottom_nav_list.data |= map(select(.id == "v6x_home" or .id == "home_page" or .id == "user_center")) | .data.disorder_cards.top_nav_list.data.top_nav_info |= map(select(.name != "旅行" and .name != "车主"))`)
 # 预售场景：删“优惠商城”场景与 scene_coupon_mall
-^https://api\.udache\.com/gulfstream/pre-sale/v1/other/pGetSceneList url response-body-json-jq '.data.scene_list |= map(select(.text != "优惠商城")) | .data.show_data |= map(.scene_ids |= map(select(. != "scene_coupon_mall")))'
+response if ${url} ~= /^https:\/\/api\.udache\.com\/gulfstream\/pre-sale\/v1\/other\/pGetSceneList/ then response.json.jq(`.data.scene_list |= map(select(.text != "优惠商城")) | .data.show_data |= map(.scene_ids |= map(select(. != "scene_coupon_mall")))`)
 # 海外首页布局：删 oversea_main_banner（海外主横幅）
-^https://conf\.diditaxi\.com\.cn/homepage/v1/oversea/layout url response-body-json-jq 'del(.data.instances.oversea_main_banner)'
+response if ${url} ~= /^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v1\/oversea\/layout/ then response.json.jq(`del(.data.instances.oversea_main_banner)`)
 # 保时捷版首页布局：删 xp-card-01
-^https://api\.udache\.com/gulfstream/porsche/v1/dache_homepage_layout url response-body-json-jq 'del(.data.instances["xp-card-01"])'
+response if ${url} ~= /^https:\/\/api\.udache\.com\/gulfstream\/porsche\/v1\/dache_homepage_layout/ then response.json.jq(`del(.data.instances["xp-card-01"])`)
 # 行程中布局：清空 order_components[8] 的数据；删 passenger_common_casper
-^https://api\.udache\.com/gulfstream/passenger-center/v2/other/pInTripLayout url response-body-json-jq 'del(.data.order_components[8].data) | .data.order_components |= map(select(.name != "passenger_common_casper"))'
+response if ${url} ~= /^https:\/\/api\.udache\.com\/gulfstream\/passenger-center\/v2\/other\/pInTripLayout/ then response.json.jq(`del(.data.order_components[8].data) | .data.order_components |= map(select(.name != "passenger_common_casper"))`)
 # 钱包首页：只留 index_assets_v6；删信用额度与通知；优惠列表只留前 3 条
-^https://mapi\.xiaojukeji\.com/passenger-wallet/api/v[\d.]+/wallet/homepage url response-body-json-jq '.data.cardList |= (map(if .mcode == "index_assets_v6" then .detailData |= (del(.myCreditLimit) | .discountList |= .[:3] | del(.noticeList)) else . end) | map(select(.mcode == "index_assets_v6")))'
+response if ${url} ~= /^https:\/\/mapi\.xiaojukeji\.com\/passenger-wallet\/api\/v[\d.]+\/wallet\/homepage/ then response.json.jq(`.data.cardList |= (map(if .mcode == "index_assets_v6" then .detailData |= (del(.myCreditLimit) | .discountList |= .[:3] | del(.noticeList)) else . end) | map(select(.mcode == "index_assets_v6")))`)
 # 我的资产：删额度/横幅/保障三类模块（含 assetsData 内副本）
-^https://manhattan\.webapp\.xiaojukeji\.com/zootopia/api/my-assets/get-assets-data url response-body-json-jq 'del(.data.myQuotaModularRes, .data.assetsData.myQuotaModularRes, .data.banner, .data.assetsData.banner, .data.myGuaranteeModularRes, .data.assetsData.myGuaranteeModularRes)'
+response if ${url} ~= /^https:\/\/manhattan\.webapp\.xiaojukeji\.com\/zootopia\/api\/my-assets\/get-assets-data/ then response.json.jq(`del(.data.myQuotaModularRes, .data.assetsData.myQuotaModularRes, .data.banner, .data.assetsData.banner, .data.myGuaranteeModularRes, .data.assetsData.myGuaranteeModularRes)`)
 # 我的资产模块显隐：data 置空数组
-^https://manhattan\.webapp\.xiaojukeji\.com/zootopia/api/my-assets/module-is-show url response-body-json-jq '.data = []'
+response if ${url} ~= /^https:\/\/manhattan\.webapp\.xiaojukeji\.com\/zootopia\/api\/my-assets\/module-is-show/ then response.json.jq(`.data = []`)
 # 零钱配置：result 置空数组
-^https://ddpay\.xiaojukeji\.com/ddpay/api/manhattan-small-change/get-all-config url response-body-json-jq '.data.result = []'
+response if ${url} ~= /^https:\/\/ddpay\.xiaojukeji\.com\/ddpay\/api\/manhattan-small-change\/get-all-config/ then response.json.jq(`.data.result = []`)
 # 零钱 Apollo 配置：hideList 置空数组
-^https://ddpay\.xiaojukeji\.com/ddpay/api/manhattan-small-change/get-apollo-config url response-body-json-jq '.data.result.hideList = []'
+response if ${url} ~= /^https:\/\/ddpay\.xiaojukeji\.com\/ddpay\/api\/manhattan-small-change\/get-apollo-config/ then response.json.jq(`.data.result.hideList = []`)
 # --- -hk 域名版（2026-12-06 补，jq 表达式与上面相同，只换域名） ---
-^https://common-hk\.diditaxi\.com\.cn/common/v[5-9]/usercenter/layout url response-body-json-jq '.data.layout.order |= map(select(. == "center_base_info_card" or . == "center_order_related_card" or . == "center_wallet_finance_card")) | (.data.instances.center_wallet_finance_card.data.view_info |= map(select(.title == "优惠卡券"))) | del(.data.instances.center_marketing_card, .data.instances.center_member_card, .data.instances.center_tool_card, .data.instances.center_widget_list)'
-^https://common-hk\.diditaxi\.com\.cn/common/v\d/usercenter/me url response-body-json-jq '.data.cards |= (map(select(.title != "天天领福利" and .title != "金融服务" and .title != "更多服务" and .title != "企业服务" and .title != "安全中心")) | map(if .tag == "wallet" then (.items |= map(select(.title == "优惠券"))) | (if .card_type == 4 then .bottom_items |= map(select(.title == "省钱套餐" or .title == "出行里程")) else . end) else . end))'
-^https://conf-hk\.diditaxi\.com\.cn/homepage/v\d/core url response-body-json-jq '.data.order_cards.nav_list_card.data |= map(select(.nav_id == "dache_anycar" or .nav_id == "driverservice" or .nav_id == "bike" or .nav_id == "carmate" or .nav_id == "nav_more_v3")) | .data.disorder_cards.bottom_nav_list.data |= map(select(.id == "v6x_home" or .id == "home_page" or .id == "user_center")) | .data.disorder_cards.top_nav_list.data.top_nav_info |= map(select(.name != "旅行" and .name != "车主"))'
-^https://api-hk\.udache\.com/gulfstream/pre-sale/v1/other/pGetSceneList url response-body-json-jq '.data.scene_list |= map(select(.text != "优惠商城")) | .data.show_data |= map(.scene_ids |= map(select(. != "scene_coupon_mall")))'
-^https://conf-hk\.diditaxi\.com\.cn/homepage/v1/oversea/layout url response-body-json-jq 'del(.data.instances.oversea_main_banner)'
-^https://api-hk\.udache\.com/gulfstream/porsche/v1/dache_homepage_layout url response-body-json-jq 'del(.data.instances["xp-card-01"])'
-^https://api-hk\.udache\.com/gulfstream/passenger-center/v2/other/pInTripLayout url response-body-json-jq 'del(.data.order_components[8].data) | .data.order_components |= map(select(.name != "passenger_common_casper"))'
-^https://mapi-hk\.xiaojukeji\.com/passenger-wallet/api/v[\d.]+/wallet/homepage url response-body-json-jq '.data.cardList |= (map(if .mcode == "index_assets_v6" then .detailData |= (del(.myCreditLimit) | .discountList |= .[:3] | del(.noticeList)) else . end) | map(select(.mcode == "index_assets_v6")))'
-^https://manhattan-hk\.webapp\.xiaojukeji\.com/zootopia/api/my-assets/get-assets-data url response-body-json-jq 'del(.data.myQuotaModularRes, .data.assetsData.myQuotaModularRes, .data.banner, .data.assetsData.banner, .data.myGuaranteeModularRes, .data.assetsData.myGuaranteeModularRes)'
-^https://manhattan-hk\.webapp\.xiaojukeji\.com/zootopia/api/my-assets/module-is-show url response-body-json-jq '.data = []'
-^https://ddpay-hk\.xiaojukeji\.com/ddpay/api/manhattan-small-change/get-all-config url response-body-json-jq '.data.result = []'
-^https://ddpay-hk\.xiaojukeji\.com/ddpay/api/manhattan-small-change/get-apollo-config url response-body-json-jq '.data.result.hideList = []'
+response if ${url} ~= /^https:\/\/common-hk\.diditaxi\.com\.cn\/common\/v[5-9]\/usercenter\/layout/ then response.json.jq(`.data.layout.order |= map(select(. == "center_base_info_card" or . == "center_order_related_card" or . == "center_wallet_finance_card")) | (.data.instances.center_wallet_finance_card.data.view_info |= map(select(.title == "优惠卡券"))) | del(.data.instances.center_marketing_card, .data.instances.center_member_card, .data.instances.center_tool_card, .data.instances.center_widget_list)`)
+response if ${url} ~= /^https:\/\/common-hk\.diditaxi\.com\.cn\/common\/v\d\/usercenter\/me/ then response.json.jq(`.data.cards |= (map(select(.title != "天天领福利" and .title != "金融服务" and .title != "更多服务" and .title != "企业服务" and .title != "安全中心")) | map(if .tag == "wallet" then (.items |= map(select(.title == "优惠券"))) | (if .card_type == 4 then .bottom_items |= map(select(.title == "省钱套餐" or .title == "出行里程")) else . end) else . end))`)
+response if ${url} ~= /^https:\/\/conf-hk\.diditaxi\.com\.cn\/homepage\/v\d\/core/ then response.json.jq(`.data.order_cards.nav_list_card.data |= map(select(.nav_id == "dache_anycar" or .nav_id == "driverservice" or .nav_id == "bike" or .nav_id == "carmate" or .nav_id == "nav_more_v3")) | .data.disorder_cards.bottom_nav_list.data |= map(select(.id == "v6x_home" or .id == "home_page" or .id == "user_center")) | .data.disorder_cards.top_nav_list.data.top_nav_info |= map(select(.name != "旅行" and .name != "车主"))`)
+response if ${url} ~= /^https:\/\/api-hk\.udache\.com\/gulfstream\/pre-sale\/v1\/other\/pGetSceneList/ then response.json.jq(`.data.scene_list |= map(select(.text != "优惠商城")) | .data.show_data |= map(.scene_ids |= map(select(. != "scene_coupon_mall")))`)
+response if ${url} ~= /^https:\/\/conf-hk\.diditaxi\.com\.cn\/homepage\/v1\/oversea\/layout/ then response.json.jq(`del(.data.instances.oversea_main_banner)`)
+response if ${url} ~= /^https:\/\/api-hk\.udache\.com\/gulfstream\/passenger-center\/v2\/other\/pInTripLayout/ then response.json.jq(`del(.data.order_components[8].data) | .data.order_components |= map(select(.name != "passenger_common_casper"))`)
+response if ${url} ~= /^https:\/\/mapi-hk\.xiaojukeji\.com\/passenger-wallet\/api\/v[\d.]+\/wallet\/homepage/ then response.json.jq(`.data.cardList |= (map(if .mcode == "index_assets_v6" then .detailData |= (del(.myCreditLimit) | .discountList |= .[:3] | del(.noticeList)) else . end) | map(select(.mcode == "index_assets_v6")))`)
+response if ${url} ~= /^https:\/\/manhattan-hk\.webapp\.xiaojukeji\.com\/zootopia\/api\/my-assets\/get-assets-data/ then response.json.jq(`del(.data.myQuotaModularRes, .data.assetsData.myQuotaModularRes, .data.banner, .data.assetsData.banner, .data.myGuaranteeModularRes, .data.assetsData.myGuaranteeModularRes)`)
+response if ${url} ~= /^https:\/\/manhattan-hk\.webapp\.xiaojukeji\.com\/zootopia\/api\/my-assets\/module-is-show/ then response.json.jq(`.data = []`)
+response if ${url} ~= /^https:\/\/ddpay-hk\.xiaojukeji\.com\/ddpay\/api\/manhattan-small-change\/get-all-config/ then response.json.jq(`.data.result = []`)
+response if ${url} ~= /^https:\/\/ddpay-hk\.xiaojukeji\.com\/ddpay\/api\/manhattan-small-change\/get-apollo-config/ then response.json.jq(`.data.result.hideList = []`)
 # 首页 fast：用 JS 脚本删 5 个推广模块（2026-12-06 改：jq 改写在用户 Loon 里不触发，改用脚本）
 # 删：homedown_banner（顶部两张推广卡：送22元支付立减券包/宠物打车减10元）、
 #     homedown_car_rental（靠谱租车）、homedown_chartered_car（省心包车）、
@@ -111,16 +115,16 @@ URL-REGEX,^https://conf-hk\.diditaxi\.com\.cn/ota/na/yuantu/infoList,REJECT
 # 留：order_cards/disorder_cards 其余部分（导航、扫码等）。
 # 脚本链接 2026-12-09 过期，Loon 下载后缓存在本地，过期后已装好的脚本照常跑；若失效，跟我说一声重新传。
 [Script]
-http-response ^https://conf-hk\.diditaxi\.com\.cn/homepage/v\d/other/fast script-path=https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/didi-home-fast.js,tag=Didi-home-fast,requires-body=true,timeout=10
+response if ${url} ~= /^https:\/\/conf-hk\.diditaxi\.com\.cn\/homepage\/v\d\/other\/fast/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/didi-home-fast.js") with tag="Didi-home-fast", timeout=10, requires_body=true
 # 货运首页：删 6 个推广瓷片/横幅（新人8折横幅/搬家85折/优惠券包/特惠充值/底部banner），留金刚位快捷入口
 # 注意：货运网关 URL 带 :443 端口，模式里写了 (:443)? 才能匹配；freight.xiaojukeji.com 须进 MitM。
-http-response ^https://freight\.xiaojukeji\.com(:443)?/gateway\?api=freight\.d\.core\.multiDisplayV2 script-path=https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/didi-freight-home.js,tag=Didi-freight-home,requires-body=true,timeout=10
+response if ${url} ~= /^https:\/\/freight\.xiaojukeji\.com(:443)?\/gateway\?api=freight\.d\.core\.multiDisplayV2/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/didi-freight-home.js") with tag="Didi-freight-home", timeout=10, requires_body=true
 # 旅行页：删瀑布流推荐与顶部 Tab（travel_feed_card 私家团 + special_flight_feed_card 低价机票 + tab_list_card_v2 小团游/低价机票/热卖酒店 + recommended_level_one_tab_card），留导航
 # travel-alioth.xiaojukeji.com 须进 MitM。
-http-response ^https://travel-alioth\.xiaojukeji\.com/didi_travel_home/infoList script-path=https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/didi-travel-feed.js,tag=Didi-travel-feed,requires-body=true,timeout=10
+response if ${url} ~= /^https:\/\/travel-alioth\.xiaojukeji\.com\/didi_travel_home\/infoList/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/didi-travel-feed.js") with tag="Didi-travel-feed", timeout=10, requires_body=true
 # 打车首页：删 xp-card-01 整个推广卡片区（首单7.5折横幅、重庆专属特权/惊喜券、V2会员7项权益、省钱套餐、勾选出租车/邀好友轮播、证照信息）
 # api-hk.udache.com 已在 MitM。插件里原有删 xp-card-01 的 jq 改写，但用户 Loon 里不触发，改用脚本。
-http-response ^https://api-hk\.udache\.com/gulfstream/porsche/v1/dache_homepage_layout script-path=https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/didi-home-layout.js,tag=Didi-home-layout,requires-body=true,timeout=10
+response if ${url} ~= /^https:\/\/api-hk\.udache\.com\/gulfstream\/porsche\/v1\/dache_homepage_layout/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/didi-home-layout.js") with tag="Didi-home-layout", timeout=10, requires_body=true
 
-[MITM]
+[Mitm]
 hostname = 117.51.168.*, 113.46.225.*, common.diditaxi.com.cn, freight.xiaojukeji.com, daijia.kuaidadi.com, 162.14.157.*, ct.xiaojukeji.com, res.xiaojukeji.com, conf.diditaxi.com.cn, api.udache.com, 123.207.209.*, 112.53.55.225, 120.241.142.*, 120.241.143.*, 116.85.*, 139.199.240.84, mapi.xiaojukeji.com, manhattan.webapp.xiaojukeji.com, ddpay.xiaojukeji.com, conf-hk.diditaxi.com.cn, common-hk.diditaxi.com.cn, api-hk.udache.com, res-hk.xiaojukeji.com, freight-hk.xiaojukeji.com, daijia-hk.kuaidadi.com, mapi-hk.xiaojukeji.com, manhattan-hk.webapp.xiaojukeji.com, ddpay-hk.xiaojukeji.com, gwp-hk.xiaojukeji.com, travel-alioth.xiaojukeji.com

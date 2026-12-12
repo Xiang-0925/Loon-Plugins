@@ -1,6 +1,8 @@
 #!name = AvPlay 横幅广告屏蔽
 #!desc = 屏蔽 AvPlay 全部广告：首页轮播横幅（xuxian-*，15 张）+ 视频详情页 PikPak/飞鸟下载器推广
 #!author = nono
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-11
 #!homepage = https://www.javrocket.top
 #!system = ios
 
@@ -19,10 +21,12 @@
 # 注意：配置文件还带版本号和各数据源地址（javdb/javlib/javmenu/xchina/
 # missav/黄果），只改 ads.data、不动其他字段，不影响正片数据。
 
+# 2026-12-11：[Rewrite] 转 Loon 3.5.1+ 新版语法，规则内容不变。
+
 [Rule]
 
 [Rewrite]
-^https://www\.javrocket\.top/avplayground_config\.json response-body-json-jq '.ads.data = []'
+response if ${url} ~= /^https:\/\/www\.javrocket\.top\/avplayground_config\.json/ then response.json.jq(`.ads.data = []`)
 
-[MITM]
+[Mitm]
 hostname = www.javrocket.top

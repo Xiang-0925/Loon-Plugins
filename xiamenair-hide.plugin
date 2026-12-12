@@ -1,7 +1,8 @@
-#!name=厦航去广告
-#!desc=厦门航空 App：去开屏广告 + 首页顶部轮播 + 旅行时空/厦航商城/精彩厦航三个板块（抓包 920 验证，2026-12-10）
-#!author=@nono
+#!name = 厦航去广告
+#!desc = 厦门航空 App：去开屏广告 + 首页顶部轮播 + 旅行时空/厦航商城/精彩厦航三个板块（抓包 920 验证，2026-12-10）
+#!author = @nono
 #!loon_version = 3.5.4
+#!date = 2026-12-11
 
 # 来源（抓包 920，厦门航空，约 32 秒）：
 # - 开屏广告 = csapi-2a.xiamenair.cn/mobile-starter/StartAD/getStartAD
@@ -14,17 +15,19 @@
 # - 右侧悬浮的“在线客服”“免税预订”在任何回包里都没有，是 App 原生写死的，网络规则藏不了
 # 做法：三条 jq 全部清成空，不用 REJECT（REJECT 可能让 App 读缓存旧数据；空回包就是“没有内容”）
 
+# 2026-12-11：[Rewrite] 转 Loon 3.5.1+ 新版语法，规则内容不变。
+
 [Rewrite]
 # 开屏广告：配置清成空对象，App 拿不到广告就不显示开屏
-^https://csapi-2a\.xiamenair\.cn/mobile-starter/StartAD/getStartAD response-body-json-jq '.result = {}'
+response if ${url} ~= /^https:\/\/csapi-2a\.xiamenair\.cn\/mobile-starter\/StartAD\/getStartAD/ then response.json.jq(`.result = {}`)
 # 首页三个板块：整个列表清成空（旅行时空、厦航商城、精彩厦航一起消失）
-^https://csapi-2a\.xiamenair\.cn/mobile-starter/fwdt/getMainPageInfo response-body-json-jq '.result = []'
+response if ${url} ~= /^https:\/\/csapi-2a\.xiamenair\.cn\/mobile-starter\/fwdt\/getMainPageInfo/ then response.json.jq(`.result = []`)
 # 首页顶部轮播：整个 result 清成空对象。原来只清 HomePage 列表会留一个“数据加载中...”占位卡（那几个字是 App 写死的，不在任何回包里），
 # 空列表让 App 以为还在加载；直接不给轮播配置，App 应该整个不显示轮播。
-^https://csapi-2a\.xiamenair\.cn/mobile-starter/findOutBannerController/getfindOutBannerDetailByPosList response-body-json-jq '.result = {}'
+response if ${url} ~= /^https:\/\/csapi-2a\.xiamenair\.cn\/mobile-starter\/findOutBannerController\/getfindOutBannerDetailByPosList/ then response.json.jq(`.result = {}`)
 # 中秋博饼横幅（米色条）：来源是消息分类接口 general/notice/columnsByClientId，
 # 其中 classId 05“优惠信息”的 latestMsgTitle 就是“厦航中秋博饼火热开启！”。只清这一条的标题和未读数，其他分类（会员/系统公告等）不动，消息中心照常用。
-^https://csapi-2a\.xiamenair\.cn/general/notice/columnsByClientId response-body-json-jq '.result |= map(if .classId == "05" then .latestMsgTitle = "" | .unReadMsgCount = 0 else . end)'
+response if ${url} ~= /^https:\/\/csapi-2a\.xiamenair\.cn\/general\/notice\/columnsByClientId/ then response.json.jq(`.result |= map(if .classId == "05" then .latestMsgTitle = "" | .unReadMsgCount = 0 else . end)`)
 
 [Mitm]
 hostname = csapi-2a.xiamenair.cn
