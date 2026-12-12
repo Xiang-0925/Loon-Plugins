@@ -99,9 +99,7 @@ URL-REGEX,^https://api-accelerate\.hellotalk8\.com/language_partner/returning_pa
 # 注意：login_config/business 下还有 VIP、翻译等其他配置，那些没动，只拦名字里带 advert 的三个。
 URL-REGEX,^https://api-accelerate\.hellotalk8\.com/api/login_config/business/.*advert,REJECT
 # 课程推荐整接口拦（防空白壳；2026-12-12 抓包 974 证实 reject_dict 没命中，改 URL-REGEX）
-URL-REGEX,^https://api-accelerate\.hellotalk8\.com/learn_tab/v3/get_course_module,REJECT
 # 横幅三个位置整接口拦（同上，generic 改写会抢先命中）
-URL-REGEX,^https://api-accelerate\.hellotalk8\.com/config-center/v2/platform/banner\?.*position=(voice|moment|non-vip-drawer),REJECT
 
 # ===== Pangle 新子域名（tiktokpangle-b.us）=====
 # 抓包 759 发现 Pangle 又换了子域名：api16-access-ttp.tiktokpangle-b.us（带 -b 后缀）。
@@ -169,7 +167,6 @@ response if ${url} ~= /^https:\/\/api-accelerate\.hellotalk8\.com\/config-center
 # Spotlight 横幅：go_url 是 hellotalk://splashboost?source=spotlight_*（图片已核对，就是截图那张 "HelloTalk Spotlight / Join Now"）
 # VIP 升级卡：go_url 是 hellotalk://profile/purchase_new（图片已核对，就是截图那张紫色 "HelloTalk VIP / Upgrade now"）
 # 只删这两项，轮播里其他横幅（话题广场、动态榜单、商城、反诈科普等）不受影响
-response if ${url} ~= /^https:\/\/api-accelerate\.hellotalk8\.com\/config-center\/v2\/platform\/banner/ then response.json.jq(`.data |= map(.banner |= map(select(((.go_url // "") | test("splashboost|profile/purchase_new")) | not)))`)
 
 # ===== 每日打卡弹窗（Log daily, earn rewards / 0-day log streak!）=====
 # 数据来源：GET livehub/voice_sign_panel
@@ -272,6 +269,9 @@ response if ${url} ~= /^https:\/\/api-accelerate\.hellotalk8\.com\/learn_tab\/v2
 request if ${url} ~= /^https:\/\/(ali-global-cdn|hk-head-cdn)\.hellotalk8\.com\/prod\/ad\/own\// then reject_dict(404)
 # Mintegral 广告接口
 request if ${url} ~= /^https:\/\/net\.mtgglobals\.com\/openapi\/ad\/v3\/?/ then reject_dict(404)
+
+# ===== 课程推荐 + 横幅脚本（2026-12-12，用户要求改脚本）=====
+response if ${url} ~= /^https:\/\/api-accelerate\.hellotalk8\.com\/(learn_tab\/v3\/get_course_module|config-center\/v2\/platform\/banner)/ then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/hellotalk-trim.js") with tag=hellotalk-trim, timeout=10, requires_body=true
 
 [Mitm]
 hostname = api-accelerate.hellotalk8.com, ali-global-cdn.hellotalk8.com, hk-head-cdn.hellotalk8.com, net.mtgglobals.com
