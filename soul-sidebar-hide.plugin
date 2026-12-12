@@ -1,6 +1,7 @@
 #!name = Soul 侧边栏模块隐藏
 #!desc = 隐藏 Soul 侧边栏底部模块 + 顶部虚拟AI好友 + 语音房底部入口 + 房间推广卡片，屏蔽 Soul 广告系统与 H5 活动页面
 #!author = nono
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Soul.png
 #!loon_version = 3.5.1(983)
 #!date = 2026-12-11
 #!system = ios

@@ -1,6 +1,7 @@
 #!name = 联通精简
 #!desc = 隐藏中国联通 App 首页与“我的”页全部可拦模块（含钱包、积分）；屏蔽 AI 客服通通与悬浮按钮
 #!author = nono
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/ChinaUnicom.png
 #!loon_version = 3.5.1(983)
 #!date = 2026-12-11
 #!system = ios

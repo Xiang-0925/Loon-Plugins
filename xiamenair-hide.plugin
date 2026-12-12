@@ -1,6 +1,7 @@
 #!name = 厦航去广告
 #!desc = 厦门航空 App：去开屏广告 + 首页顶部轮播 + 旅行时空/厦航商城/精彩厦航三个板块（抓包 920 验证，2026-12-10）
 #!author = @nono
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d0/b1/95/d0b1957f-e6e4-3d03-b120-9bba65084f41/AppIcon-1x_U007emarketing-0-8-0-85-220-0.png/256x256bb.jpg
 #!loon_version = 3.5.4
 #!date = 2026-12-11
 

@@ -1,6 +1,7 @@
 #!name = HelloTalk 开屏广告 + 界面精简
 #!desc = HelloTalk（com.helloTalk.helloTalk iOS 6.4.50）合集：1）屏蔽开屏广告——TopOn 已从 mosspf.net 换到 mossru.com（抓包 754 证实：da 37 次、tk 14 次、adx/bid 8 次，mosspf.net 0 次），两套域名一起拦；2）隐藏界面内容——Course Center、VIP benefits 粉色卡、Tools 行、Learning Points 卡、顶部菜单推广项（Shop/VIP/Moments Topics 等只留 Settings）、Voice、Moments 与菜单抽屉轮播横幅全清（像素宇航局等）、Classes 四张卡图片拦掉；3）拦截轮播横幅里的 Spotlight 横幅和 VIP 升级卡、每日打卡弹窗、新手任务悬浮窗、语音房悬浮运营入口（车神争霸赛等）、新朋友送礼引导弹窗、全部弹窗配置、首充礼包、奖励广告配置，并关闭点赞快捷回复、生日表情雨、每日签到、语音房游戏、日榜、礼物商店、商城商品列表；个人资料工具栏不隐藏（改它会让打招呼打不开，2026-12-05 定位确认的元凶）、外语聊天工具网格也不隐藏（求稳保留）；4）屏蔽 Mintegral 跳转广告——MonopolyGo!；5）屏蔽其余跳转广告——Firwinds 中介（Real Cash Game 等）和 Pangle（抓包 755 证实换到 api16-access-ttp.tiktokpangle.us 子域名，改成 DOMAIN-SUFFIX 整域拦）。【2026-12-05 抓包 755 证实插件已生效】：mossru、Mintegral、Firwinds 全部消失，Classes 图片被拦，29 次改写全部命中且改后内容核对无误（top_menu 只剩设置、轮播全空、Course Center 清空、VIP 卡清空、Tools 行清空）。没拦的：Meta（ep2.facebook.com，SDK 配置，拦了可能影响 Facebook 登录/分享）、Branch（点击归因）、is.snssdk.com（字节跳动开放平台 SDK 设置）。注意：Apps by HelloTalk、Share、“How HelloTalk works”是 App 内置写死的界面，抓包里没有对应数据，Loon 藏不了；“Classes”标题与 More 按钮是原生，拦不掉；Learning Points 卡数据走加密通道（ht/encbin），只能拦请求，但拦了会让“我的”页变慢（2026-12-05 定位确认），所以不拦，卡片留着显示；Tools 行的 toolbar 规则待验证。改写类规则需要开 MitM（api-accelerate.hellotalk8.com）。
 #!author = nono
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7a/f7/b3/7af7b323-77f2-4239-695c-73ffeb3f081d/AppIcon-0-0-1x_U007epad-0-1-0-0-85-220.png/256x256bb.jpg
 #!loon_version = 3.5.1(983)
 #!date = 2026-12-11
 
