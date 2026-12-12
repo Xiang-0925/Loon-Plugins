@@ -75,6 +75,8 @@ response if ${url} ~= /^https:\/\/tcmobileapi\.17usoft\.com\/apphomeconfig\/rela
 # 2026-12-08：上面这条 tcmobileapi 的 jq 在抓包 898/899 里一次都没触发（Dart 客户端走 HTTP/1.1，Loon 改写不生效），
 # 但 wx 那条同样的 jq 是生效的。改成直接 REJECT tcmobileapi 这条——App 还会走 wx 那条拿配置（已清掉预订助手）。
 # 如果机票首页因此打不开或报错，告诉我，我再把这条撤掉。
+# 984 参考规则合并（2026-12-12）：双域名 apphomeconfig 开关
+response if (${url} ~= /^https?:\/\/(?:wx\.17u\.cn|tcmobileapi\.17usoft\.com)(?::[0-9]+)?\/apphomeconfig\/relation\/app\/?(?:\?|$)/i || (${request.header['Host']} ~= /^(?:wx\.17u\.cn|tcmobileapi\.17usoft\.com)(?::[0-9]+)?$/i && ${url} ~= /^https?:\/\/[^\/?#]+\/apphomeconfig\/relation\/app\/?(?:\?|$)/i)) && ${response.status} == 200 then response.json.jq("((.data, (.data.tabs[]? | select(.name? == \"机票\"))) | .configs.showOptions? | objects | (.showFlightLower, .showFlightHoliday) | select(. == true)) = false")
 response if ${url} ~= /^https:\/\/wx\.17u\.cn\/apphomeconfig\/relation\/app(?!\?|$)/ then response.json.jq(`.data.tabs[0].configs.middleModule = {}`)
 response if ${url} ~= /^https:\/\/wx\.17u\.cn\/mihawkapi\/adWelfare\/getWelfare(?:\?|$)/ then response.json.jq(`(if ((.data.obj.sceneName? // "") | contains("机票")) and ((.data | tostring) | contains("现有同程里程")) then .data = null else . end) | (if .data.obj.sceneName? == "APP-火车票人群专区" then .data = null else . end)`)
 response if ${url} ~= /^https:\/\/wx\.17u\.cn\/trainbffapi\/trainToolsConfig(?:\?|$)/ then response.json.jq(`if (.data.configData? | type) == "object" then .data.configData |= (.main = [] | .auxiliary = []) else . end`)
@@ -84,7 +86,7 @@ response if ${url} ~= /^https:\/\/wx\.17u\.cn\/trainbffapi\/trainHourCombineQuer
 # 注意：数据接口 recommendByThemeV3 / weekendVacation 本来就已 REJECT（抓包 906 里 18 个请求全被拦），这条只负责藏区域。
 # 2026-12-06 用 JS 脚本删清单没藏掉空壳，但脚本在这台 Loon 上常跑不起来；这条走 [Rewrite] jq，wx.17u.cn 的 jq 是证实会生效的。
 # 如果区域还在，说明空壳真是写死的，再告诉我。
-response if ${url} ~= /^https:\/\/wx\.17u\.cn\/flightbffv2\/home\/displayProducts/ then response.json.jq(`.data.iflightOWSort |= map(if (.k == "SpecialPreferred" or .k == "FunnyHoliday") then .out = false else . end)`)
+response if ${url} ~= /^https:\/\/wx\.17u\.cn\/flightbffv2\/home\/displayProducts/ then response.json.jq(`.data.iflightOWSort |= map(select(.k != "SpecialPreferred" and .k != "FunnyHoliday"))`) # 整项删，防空壳（2026-12-12 抓包 984）
 # 2026-12-10：机票预订页（book2）截图两处：出行服务 + 出行小知识（抓包 913 证实）。
 # 出行服务 = wx.17u.cn/flightbffv2/book2/sale/v2，data.productShelf 四组全是搭售：Force 贵宾厅+保险、Tile 接送机券+酒店券+保险、OtherA 虚拟权益、Voucher 优惠惊喜券。整组清掉。标题是 App 写死的，清完后若只剩空标题再告诉我。
 # 注意：优惠惊喜券也会一起没掉；预订本身（机票/价格/乘机人/联系手机）走别的接口，不受影响。如果下单页报错，告诉我，我再撤掉。
