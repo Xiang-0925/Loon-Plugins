@@ -1,17 +1,19 @@
-#!name=航旅纵横去榜单
-#!desc=航旅纵横（Umetrip）：动态页热门/风景/盘旋/延误/准点榜只拦榜单回包（航班查询照常）；经验页广场+点评榜整个拦掉不加载。
-#!author=nono
-#!update=2026-12-06
+#!name = 航旅纵横去榜单
+#!desc = 航旅纵横（Umetrip）：动态页热门/风景/盘旋/延误/准点榜只拦榜单请求（航班查询照常）；航班详情页旅行综合险/点评区一并拦掉；经验页广场+点评榜整个拦掉不加载。
+#!author = nono
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-11
 
-# 功能 1：动态页榜单（热门/风景/盘旋/延误/准点榜）——只拦榜单，不影响查航班
-# 来源：抓包 830。榜单数据在 umeflightstatus.umetrip.com 的
-# /gateway/api/umetrip/native，响应是 protobuf 二进制（非 JSON）。
-# 不能整条 REJECT 该网关（会连带拦掉航班查询，用户 2026-12-06 已反馈
-# “航班无法查询了”），改用 JS 脚本按回包内容判断：含 风景榜/盘旋榜/
-# 延误榜/准点榜/热门航班 的才是榜单回包，返回空包；航班查询、日历、
-# 机场状态不含这些词，原样放行。抓包 830 实测：榜单回包拦掉，
-# 日历与机场状态回包放行。
-# 脚本已改走 GitHub 永久地址（2026-12-08），不会过期。
+# 功能 1：动态页榜单 + 航班详情补充模块——按 rpid 只拦这两类请求
+# 来源：抓包 830/836。数据在 umeflightstatus.umetrip.com 的
+# /gateway/api/umetrip/native，protobuf 二进制，靠请求头 rpid 区分：
+#   1060060 = 动态页榜单（热门/风景/盘旋/延误/准点榜）
+#   1060069 = 航班详情补充模块（旅行综合险卡片、航班点评区、接送机/酒店卡）
+# 核心航班信息 1060029 不拦，查航班、日历、机场状态照常。
+# 不能整条 REJECT 该网关（会连带拦掉航班查询，2026-12-06 已验证）。
+# 脚本在请求发出前命中 rpid 直接回空响应，其他请求原样放行。
+# 2026-12-11：[Script] 改用 Loon 3.5.1+ 新版语法。旧 http-request
+# 写法官方不在兼容范围，是脚本常不跑的原因之一。脚本走 GitHub 永久地址。
 
 # 功能 2：经验页（广场 + 点评榜）——整个拦掉
 # 广场（差旅日记/神贴/讨论）与点评榜（航司服务榜/机场设施榜/航线餐食榜/
@@ -24,7 +26,7 @@
 URL-REGEX,^https://sns\.umetrip\.com/gateway/api/umetrip/native,REJECT
 
 [Script]
-http-request umeflightstatus\.umetrip\.com/gateway/api/umetrip/native script-path=https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/umetrip-req-rank-v2.js,tag=Umetrip-req-rank-v2,timeout=10
+request if ${url} ~= /umeflightstatus\.umetrip\.com\/gateway\/api\/umetrip\/native/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/umetrip-req-rank-v2.js") with tag="Umetrip-req-rank-v2", timeout=10
 
-[MITM]
+[Mitm]
 hostname = umeflightstatus.umetrip.com
