@@ -1,6 +1,7 @@
 #!name = AvPlay 横幅广告屏蔽
 #!desc = 屏蔽 AvPlay 全部广告：首页轮播横幅（xuxian-*，15 张）+ 视频详情页 PikPak/飞鸟下载器推广
 #!author = nono
+#!icon = https://www.javrocket.top/art/app_icon.png
 #!loon_version = 3.5.1(983)
 #!date = 2026-12-11
 #!homepage = https://www.javrocket.top
