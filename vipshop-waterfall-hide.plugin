@@ -1,0 +1,14 @@
+#!name = 唯品会购物车我的瀑布流隐藏
+#!desc = 隐藏购物车和我的中心下面的商品瀑布流（scene_data 回包清空 floor_list 等，首页 channel/data 不受影响）。抓包 954 验证，纯改写无脚本。
+#!author = nono
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-11
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7f/8b/36/7f8b3603-05b4-0a0d-1772-ad14e79a29f6/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/256x256bb.jpg
+#!tag = 去广告
+
+[Rewrite]
+# 购物车 shopping_cart_empty / 我的中心 user_center 瀑布流都在 scene_data，清空商品楼层
+response if ${url} ~= /^https?:\/\/mapi\.appvipshop\.com\/vips-mobile\/rest\/layout\/channel_b\/scene_data/ && ${response.status} == 200 then response.json.jq(`.data.data |= (.floor_list = [] | .otdProductList = [] | .eventList = [] | .feedsParams = [] | del(.load_more_token))`)
+
+[Mitm]
+hostname = mapi.appvipshop.com
