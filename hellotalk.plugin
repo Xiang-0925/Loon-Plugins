@@ -122,7 +122,7 @@ URL-REGEX,^https://ali-global-cdn\.hellotalk8\.com/prod/learn-tab/,REJECT
 # data.recommend_course = 课程九宫格 [HelloWords, 1v1 Teacher, 1v1 Freetalk, English Ai, HelloEnglish, Audio Courses, Library, More Courses]
 # data.promotion = 顶部横幅 "New English Proficiency Test is Here!"（带红点 [0,3]）
 # 两处一起清空，整个 Course Center 区块就没有内容可显示
-response if ${url} ~= /^https:\/\/api-accelerate\.hellotalk8\.com\/learn_tab\/v3\/get_course_module/ then response.json.jq(`.data.recommend_course = [] | .data.promotion = {}`)
+response if ${url} ~= /^https:\/\/api-accelerate\.hellotalk8\.com\/learn_tab\/v3\/get_course_module/ then response.json.jq(`.data = {}`) # 整段删数据，避免留空白壳（2026-12-12）
 
 # ===== VIP benefits 卡（粉色卡片）=====
 # 数据来源：GET config-center/v1/vip_promotion_page
@@ -160,9 +160,9 @@ response if ${url} ~= /^https:\/\/api-accelerate\.hellotalk8\.com\/config-center
 # 向星际出发 / 立刻获得”就是这里的第 2 条（go_url hellotalk://h5_mall?shop_type=101）。
 # 注意：下面还有一条通用 banner 改写（只删 Spotlight 与 VIP 升级卡），这三条要放在它前面，
 # 让 Voice/Moments/抽屉位置先按“全清”处理，其他位置再按通用规则只删两项。
-response if ${url} ~= /^https:\/\/api-accelerate\.hellotalk8\.com\/config-center\/v2\/platform\/banner\?.*position=voice/ then response.json.jq(`.data |= map(.banner = [])`)
-response if ${url} ~= /^https:\/\/api-accelerate\.hellotalk8\.com\/config-center\/v2\/platform\/banner\?.*position=moment/ then response.json.jq(`.data |= map(.banner = [])`)
-response if ${url} ~= /^https:\/\/api-accelerate\.hellotalk8\.com\/config-center\/v2\/platform\/banner\?.*position=non-vip-drawer/ then response.json.jq(`.data |= map(.banner = [])`)
+response if ${url} ~= /^https:\/\/api-accelerate\.hellotalk8\.com\/config-center\/v2\/platform\/banner\?.*position=voice/ then response.json.jq(`.data = []`) # 整段删，避免留空白壳（2026-12-12）
+response if ${url} ~= /^https:\/\/api-accelerate\.hellotalk8\.com\/config-center\/v2\/platform\/banner\?.*position=moment/ then response.json.jq(`.data = []`) # 整段删，避免留空白壳（2026-12-12）
+response if ${url} ~= /^https:\/\/api-accelerate\.hellotalk8\.com\/config-center\/v2\/platform\/banner\?.*position=non-vip-drawer/ then response.json.jq(`.data = []`) # 整段删，避免留空白壳（2026-12-12）
 
 # ===== Spotlight 横幅 + VIP 升级卡（轮播 banner 里的两项）=====
 # 数据来源：GET config-center/v2/platform/banner（position=moment 和 position=non-vip-drawer 两个位置都有）
