@@ -10,17 +10,17 @@
 
 
 
-# URL-REGEX,^https://wx\.17u\.cn/cheapflightapi/boomerang/,REJECT
 
-URL-REGEX,^https://wx\.17u\.cn/cheapflightapi/spAd/,REJECT
 
-URL-REGEX,^https://wx\.17u\.cn/cheapflightapi/switch/,REJECT
 
-[Rewrite]/[Script] 转 Loon 3.5.1+ 新版语法，规则内容不变。
+# [Rewrite]/[Script] 转 Loon 3.5.1+ 新版语法，规则内容不变。
 # 一条 URL-REGEX REJECT 原先误放在 [Rewrite] 段（不生效），已移回 [Rule] 段，
 # tcmobileapi 的 apphomeconfig 从此真正被拦（App 改走 wx 版，jq 能改）。
 
 [Rule]
+URL-REGEX,^https://wx\.17u\.cn/cheapflightapi/boomerang/,REJECT
+URL-REGEX,^https://wx\.17u\.cn/cheapflightapi/spAd/,REJECT
+URL-REGEX,^https://wx\.17u\.cn/cheapflightapi/switch/,REJECT
 URL-REGEX,^https://wx\.17u\.cn/cheapflightapi/recommend/,REJECT
 URL-REGEX,^https://wx\.17u\.cn/cheapflightapi/home/specialFtConfig,REJECT
 URL-REGEX,^https://wx\.17u\.cn/flightedward/jointHoliday/holidayConfig,REJECT
@@ -40,7 +40,7 @@ URL-REGEX,^https://m\.17u\.cn/promotion/welfare-center/pages/home,REJECT
 URL-REGEX,^https://wx\.17u\.cn/mihawkapi/ad/info,REJECT
 URL-REGEX,^https://wx\.17u\.cn/mihawkapi/transitplay/domestic/query,REJECT
 URL-REGEX,^https://wx\.17u\.cn/mihawkapi/nicherec/tags,REJECT
-URL-REGEX,^https://tcmobileapi\.17usoft\.com/appcommon/native/aiBooking/config,REJECT
+URL-REGEX,^https://tcmobileapi\.17usoft\.com/appcommon/native/aiBooking/,REJECT
 # 2026-12-09：机票页 AI 悬浮窗试探 = wx.17u.cn/flightbffv2/home/aiConfig（抓包 906 证实，浮窗文字“3秒帮你找到特价机票”
 # 不在任何可读回包里，aiConfig 回 question + showType:0，是最沾边的开关）。先整包拦试试。
 # 如果悬浮窗还在，说明它是写死的原生入口，网络规则藏不掉；如果机票页 AI 搜索框没了或报错，告诉我再撤掉。
@@ -80,11 +80,10 @@ response if ${url} ~= /^https:\/\/.*\.elong\.com\/hotel\/searchNearbyHotel/ then
 # 2026-12-09：AI 问一问入口试探 = m.ly.com/commonpagenode/config?key=showChatAiDes（抓包 904 回 data:"1"，即显示）。
 # 改成 "0" 试试能不能藏掉浮窗按钮。未验证——如果按钮还在，告诉我，这个接口就不是开关。
 
-# 注意：m.ly.com 需在主配置 # 同程签到（chavyleung）：打开领福利页命中 signIndex 保存请求头，cron 每天 12:05 签到
+# 注意：m.ly.com 需在主配置 [Mitm] hostname 里
+# 同程签到（chavyleung）：打开领福利页命中 signIndex 保存请求头，cron 每天 12:05 签到
 request if ${url} ~= /^https:\/\/app\.17u\.cn\/welfarecenter\/index\/signIndex/ then script("https://raw.githubusercontent.com/chavyleung/scripts/master/tongcheng-trip/tongcheng-trip.js") with tag="同程旅行"
-cron "5 12 * * *" script-path=https://raw.githubusercontent.com/chavyleung/scripts/master/tongcheng-trip/tongcheng-trip.js, timeout=300, tag=同程旅行-签到
 
-[Mitm] hostname 里，否则这条改写不生效。
 response if ${url} ~= /^https:\/\/m\.ly\.com\/commonpagenode\/config.*showChatAiDes/ then response.body.mock("json", `{"code":0,"msg":null,"data":"0","meta":{"cost":{"total":1}}}`, 200)
 response if ${url} ~= /^https:\/\/quic-tcmapi\.elong\.com\/hotel\/getIntlLowPrice(?:Entry|HotelPrice)(?:\?|$)/ then response.json.jq(`if (.themeFlightList | type) == "array" then .themeFlightList = [] | .activityJumpUrl = "" else . end`)
 response if ${url} ~= /^https:\/\/wx\.17u\.cn\/apphomeconfig\/relation\/app(?:\?|$)/ then response.json.jq(`(.data.configs.middleModule = {}) | (.data.tabs[0].configs.middleModule = {}) | (walk(if type == "object" and (.showOptions? | type) == "object" then .showOptions |= with_entries(if (.key == "showFlightTools" or .key == "showFlightLower" or .key == "showFlightHoliday") then .value = false else . end) else . end))`)
@@ -118,6 +117,8 @@ response if ${url} ~= /^https:\/\/wx\.17u\.cn\/flightbffv2\/book2\/text\/tips/ t
 # 机票预订页（book2）：藏保险 5 项（全球旅行险/航意航延组合险/航班意外险/航班延误险/机票行李损失险）+ 国际飞享卡5次卡 + 超惠省标题
 # 接口 POST app.ly.com/miflightapi/ts/getSearchDetail，抓包 887 验证：packingList 9 项 → 3 项（只留锁价权益/行李托运/退票保障），yxShowName 清空，里程抵现 ¥15 不动
 response if ${url} ~= /^https:\/\/app\.ly\.com\/miflightapi\/ts\/getSearchDetail/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/tongcheng-flight-insurance.js") with tag="Tongcheng-flight-insurance", timeout=10, requires_body=true
+
+cron "5 12 * * *" script-path=https://raw.githubusercontent.com/chavyleung/scripts/master/tongcheng-trip/tongcheng-trip.js, timeout=300, tag=同程旅行-签到
 
 [Mitm]
 hostname = wx.17u.cn, tcmobileapi.17usoft.com, m.17u.cn, quic-tcmapi.elong.com, tcmapiali.elong.com, tcmapitxy.elong.com, tcmapiidc1.elong.com, tcmapi.elong.com, app.ly.com, m.ly.com, app.17u.cn
