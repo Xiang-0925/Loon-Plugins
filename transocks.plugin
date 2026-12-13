@@ -1,0 +1,29 @@
+#!name=穿梭 Transocks 去广告与热点精简 V5 · 邀请 VIP 弹窗测试
+#!desc=新增邀请好友 VIP 弹窗试验过滤，实际下发字段尚未确认。借鉴 FOB WiFi 的 internal-ads 列表清空方法，若两款应用共享此接口则同时生效。合并移动广告、网页广告、广告统计和热点内容规则。Google 和 Moloco 广告接口为多个应用共用，可能影响其他应用的激励广告。底栏图标可能保留。需启用复写和 MitM。
+
+[Rewrite]
+# 轮播接口参考 nono 的 FOB WiFi 插件。仅清空根层数组，不拦截整个主机。
+^https?://abscf2\.fobwifi\.com(?::(?:80|443))?/api/2/internal-ads/?(?:\?|$) response-body-json-jq 'if (.list? | type) == "array" then .list = [] else . end | def invited: type=="object" and (tostring|test("邀请好友.{0,8}穿梭|赚穿梭VIP|/payment/invite|transocks://invite|invite[_-]?friends?[_-]?(vip|reward)";"i")); def pop: test("^(home|index|launch|activity|invite|ad)?[_-]?(popup|popwin|dialog|popwindow|pop_up|popup_ad|弹窗)([_-]?(ad|ads|list|info|config|s))?$";"i"); walk(if type=="object" then with_entries(if (.key|pop) then (if (.value|type)=="array" then .value |= map(select(invited|not)) elif (.value|invited) then empty else . end) else . end) elif type=="array" then map(select((invited and ((.type? // .position? // .place? // .style? // "")|tostring|pop))|not)) else . end)'
+# 候选配置，仅按弹窗类型和邀请推广特征过滤
+^https?://(?:abscf2\.fobwifi\.com/api/[0-9]+|www\.transocks\.(?:com|org)/site)/(?:app/)?(?:static-data|home-config|popup|popups|popup-ads|ad-config)/?(?:\?|$) response-body-json-jq 'def invited: type=="object" and (tostring|test("邀请好友.{0,8}穿梭|赚穿梭VIP|/payment/invite|transocks://invite|invite[_-]?friends?[_-]?(vip|reward)";"i")); def pop: test("^(home|index|launch|activity|invite|ad)?[_-]?(popup|popwin|dialog|popwindow|pop_up|popup_ad|弹窗)([_-]?(ad|ads|list|info|config|s))?$";"i"); walk(if type=="object" then with_entries(if (.key|pop) then (if (.value|type)=="array" then .value |= map(select(invited|not)) elif (.value|invited) then empty else . end) else . end) elif type=="array" then map(select((invited and ((.type? // .position? // .place? // .style? // "")|tostring|pop))|not)) else . end)'
+
+# Moloco 广告素材与事件
+^https?://cdn-f\.adsmoloco\.com(?::443)?/fpa/[^/?]+/source/index\.html(?:\?|$) reject
+^https?://noti-us\.adsmoloco\.com(?::443)?/creative/signal/?(?:\?|$) reject
+# 移动广告
+^https://googleads\.g\.doubleclick\.net(?::443)?/mads/gma/?(?:\?|$) reject
+# Google 广告图片（共享接口）
+^https?://tpc\.googlesyndication\.com(?::443)?/simgad/[^?]+(?:\?|$) reject
+# 网页广告请求、展示框及加载脚本
+^https?://googleads\.g\.doubleclick\.net(?::443)?/pagead/(?:ads/?|html/[^?]+/zrt_lookup[^/?]*\.html)(?:\?|$) reject
+^https?://pagead2\.googlesyndication\.com(?::443)?/pagead/(?:js/adsbygoogle\.js|managed/js/adsense/[^/?]+/show_ads_impl[^/?]*\.js)(?:\?|$) reject
+# 广告曝光、交互与穿梭广告上报
+^https?://googleads\.g\.doubleclick\.net(?::443)?/pagead/(?:adview|interaction)/?(?:\?|$) reject
+^https?://pagead2\.googlesyndication\.com(?::443)?/(?:pagead/(?:gen_204|sodar)|pcs/activeview)/?(?:\?|$) reject
+^https?://transocks-client-3\.ap-northeast-1\.log\.aliyuncs\.com(?::443)?/logstores/client_ad/shards/lb/?(?:\?|$) reject
+
+# 热点页面与分类、榜单
+request if ${url} ~= /^https?:\/\/www\.transocks\.org(?::443)?\/(?:hotpot|site\/hotspot)\// then reject_dict(200)
+
+[Mitm]
+hostname = www.transocks.com, abscf2.fobwifi.com, cdn-f.adsmoloco.com, noti-us.adsmoloco.com, tpc.googlesyndication.com, googleads.g.doubleclick.net, pagead2.googlesyndication.com, transocks-client-3.ap-northeast-1.log.aliyuncs.com, www.transocks.org
