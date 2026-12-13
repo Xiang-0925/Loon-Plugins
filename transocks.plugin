@@ -1,4 +1,5 @@
 #!name=穿梭 Transocks 去广告与热点精简 V5 · 邀请 VIP 弹窗测试
+#!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/f3/19/02/f3190297-27e2-ccba-0679-e1bc3eeed4ab/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/256x256bb.jpg
 #!desc=新增邀请好友 VIP 弹窗试验过滤，实际下发字段尚未确认。借鉴 FOB WiFi 的 internal-ads 列表清空方法，若两款应用共享此接口则同时生效。合并移动广告、网页广告、广告统计和热点内容规则。Google 和 Moloco 广告接口为多个应用共用，可能影响其他应用的激励广告。底栏图标可能保留。需启用复写和 MitM。
 
 [Rewrite]
