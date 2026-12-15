@@ -4,7 +4,7 @@
 #!tag=去广告
 #!loon_version=3.5.1(998)
 #!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/62/80/20/62802016-bc1a-c053-2032-b16805d631d6/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-85-220.png/256x256bb.jpg
-#!date=2026-12-12
+#!date = 2026-12-15
 
 [Rule]
 DOMAIN,shark-mt.meituan.com,REJECT

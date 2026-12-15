@@ -3,7 +3,7 @@
 #!author = nono
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/NeteaseNews.png
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-11
+#!date = 2026-12-15
 #!system = ios
 
 # 2026-12-05 合并：把之前分散的几个网易插件全部并进这一个，只装这一个就行。
