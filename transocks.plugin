@@ -26,5 +26,13 @@
 # 热点页面与分类、榜单
 request if ${url} ~= /^https?:\/\/www\.transocks\.org(?::443)?\/(?:hotpot|site\/hotspot)\// then reject_dict(200)
 
+# 开屏/插屏广告配置清空 + TopOn 素材
+request if ${url} ~= /^https?:\/\/abscf2\.fobwifi\.com\/api\/1\/app\/(?:ads-config|popups)/ then reject_dict(200)
+
+[Rule]
+DOMAIN-SUFFIX,mosspf.net,REJECT
+DOMAIN-SUFFIX,catsonictp.com,REJECT
+DOMAIN-SUFFIX,hookspf.com,REJECT
+
 [Mitm]
 hostname = www.transocks.com, abscf2.fobwifi.com, cdn-f.adsmoloco.com, noti-us.adsmoloco.com, tpc.googlesyndication.com, googleads.g.doubleclick.net, pagead2.googlesyndication.com, transocks-client-3.ap-northeast-1.log.aliyuncs.com, www.transocks.org
