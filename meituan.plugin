@@ -1,10 +1,10 @@
 #!name=美团去广告精简稳定版
-#!desc=纯 jq 精简，无外部脚本，与 niu93 脚本版等效：开屏、底栏视频/小团、搜索热词、购物车推荐流，隐藏我的页钱包与工具栏。
+#!desc=纯 jq 精简，无外部脚本，与 niu93 脚本版等效：开屏、底栏视频/小团、搜索热词、购物车推荐流，隐藏我的页钱包与工具栏，首页会员惊喜日横幅与红色皮肤。
 #!author=nono
 #!tag=去广告
 #!loon_version=3.5.1(998)
 #!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/62/80/20/62802016-bc1a-c053-2032-b16805d631d6/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-85-220.png/256x256bb.jpg
-#!date = 2026-12-15
+#!date=2026-12-16
 
 [Rule]
 DOMAIN,shark-mt.meituan.com,REJECT
@@ -55,6 +55,7 @@ IP-CIDR6,2405:1480:1000:4::15/128,REJECT,no-resolve
 IP-CIDR6,2402:4e00:40:40::2:373/128,REJECT,no-resolve
 
 [Rewrite]
+response if ${url} ~= /^https?:\/\/apimobile\.meituan\.com\/aggroup\/homepage\/(?:display|moduleRefreshV3)/i then response.json.jq(`if (.data.modules|type)=="array" then .data.modules |= map(select((type!="object") or ((.name as $n | ["indexSimplifiedPromotion","MTSkinChange"] | index($n)) == null))) else . end`)
 response if ${url} ~= /^https?:\/\/feedguess\.meituan\.com\/lycoris\/scene\/(gwc_feed1_2265|personalcenter_2154)(?:\?|$)/i then response.json.jq(`if (.data|type)=="array" then .data=[] | .bottom=true | (if (.ext|type)=="object" then .ext.forbidByExp=true else .ext={forbidByExp:true} end) else . end`)
 response if ${url} ~= /^https?:\/\/mop\.meituan\.com\/api\/entryModule\/startupPicture/i then response.json.jq(`def cleararea($k): if type=="object" then (if (.resourcesMap|type)=="object" and (.resourcesMap[$k]|type)=="array" then .resourcesMap[$k]=[] else . end) | (if (.resource|type)=="object" and (.resource[$k]|type)=="array" then .resource[$k]=[] else . end) else . end; cleararea("startupPicArea") | (if (.data|type)=="object" then .data |= cleararea("startupPicArea") else . end)`)
 response if ${url} ~= /^https?:\/\/mop\.meituan\.com\/mop\/entry\/shoppingCartEntry/i then response.json.jq(`def cleararea($k): if type=="object" then (if (.resourcesMap|type)=="object" and (.resourcesMap[$k]|type)=="array" then .resourcesMap[$k]=[] else . end) | (if (.resource|type)=="object" and (.resource[$k]|type)=="array" then .resource[$k]=[] else . end) else . end; cleararea("topBannerArea") | (if (.data|type)=="object" then .data |= cleararea("topBannerArea") else . end)`)
