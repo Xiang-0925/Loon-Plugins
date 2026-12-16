@@ -40,12 +40,13 @@
 #      语法和逻辑（命中改、不命中不动），没用真实回包验过，需实测。
 #
 # 合并后：[Rule] 2 条 REJECT 不变，[Rewrite] 11 条，MitM 主机名 7 个
-# （新加 activity.soulapp.cn——主配置 #[Script]
-#http-request ^https://increase-openapi\.soulapp\.cn/increase/sign/(querySign|userSign) script-path=https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/soul-sign.js, requires-body=false, tag=Soul签到存头
-#cron "5 9 * * *" script-path=https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/soul-sign.js, tag=Soul每日签到
-
-[Mitm] 的 hostname 行也要加上它，
+# （新加 activity.soulapp.cn——主配置 [Mitm] 的 hostname 行也要加上它，
 # 否则三条新改写不生效，另见下面关键问题）。
+#
+# 2026-12-16：合并每日签到（抓包 1053，GET increase-openapi.soulapp.cn
+# /increase/sign/userSign，签到成功 code=10001）。[Script] 新语法：
+# 进签到页 querySign/userSign 存请求头+完整网址，cron 每天 9:05 重放
+# userSign。主配置 [Mitm] 须加 increase-openapi.soulapp.cn。
 
 # 合并说明（2026-12-04 21:08）：把用户自有的 “Soul 侧边栏精简” 模块
 # 合并进来——两个插件原来都改写同一条 sidebar/config、都只清
@@ -251,8 +252,8 @@ response if ${url} ~= /^https:\/\/activity\.soulapp\.cn\/sorcerer\/config(?:\?.*
 
 request if ${url} ~= /^https:\/\/activity\.soulapp\.cn\/commercial\/room\/resources/ then reject_dict(200)
 [Script]
-http-request ^https://increase-openapi\.soulapp\.cn/increase/sign/(querySign|userSign) script-path=https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/soul-sign.js, requires-body=false, tag=Soul签到存头
-cron "5 9 * * *" script-path=https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/soul-sign.js, tag=Soul每日签到
+request if ${url} ~= /^https:\/\/increase-openapi\.soulapp\.cn\/increase\/sign\/(querySign|userSign)/ then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/soul-sign.js") with tag="Soul签到存头"
+cron "5 9 * * *" then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/soul-sign.js") with tag="Soul每日签到", timeout=60
 
 [Mitm]
 hostname = increase-openapi.soulapp.cn, api-user.soulapp.cn, chat-live.soulapp.cn, api-a.soulapp.cn, post.soulapp.cn, api-ucc.soulapp.cn, activity.soulapp.cn, 47.75.72.47
