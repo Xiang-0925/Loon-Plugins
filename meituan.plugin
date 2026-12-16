@@ -14,12 +14,6 @@ DOMAIN,shark-ps.meituan.com,REJECT
 DOMAIN,shark-wm.sankuai.com,REJECT
 DOMAIN,shark.dianping.com,REJECT
 DOMAIN-KEYWORD,mquic-,REJECT
-DOMAIN,httpdnsmultiapi.meituan.com,REJECT
-DOMAIN,httpdnsmultiapivip.meituan.com,REJECT
-DOMAIN,httpdns.meituan.com,REJECT
-DOMAIN,httpdnsvip.meituan.com,REJECT
-DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT
-DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT
 IP-CIDR,202.90.108.13/32,REJECT,no-resolve
 IP-CIDR,202.90.110.46/32,REJECT,no-resolve
 IP-CIDR,202.90.108.69/32,REJECT,no-resolve
