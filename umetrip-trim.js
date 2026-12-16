@@ -13,7 +13,7 @@ const HOME_KEEP_GROUPS = [
 ];
 const HOME_SIGNATURE = [10277, 10691, 111358, 111352, 111411, 111406, 111407];
 const TARGET_GROUPS = [111353, 111435, 111357, 111442, 10673, 111259, 111261, 111225]; // 111259=航司活动专区 111261=航司推荐特价机票（949）111225=租车接送机banner（950）
-const TARGET_NAMES = /无行程机票直销卡片|发现目的地|本地服务标题|新人券包|平台直降优惠/; // 平台直降=租车超值优惠券（950）
+const TARGET_NAMES = /出行福利|无行程机票直销卡片|发现目的地|本地服务标题|新人券包|平台直降优惠/; // 平台直降=租车超值优惠券（950）
 const REMOVE_ADVERT_SECTIONS = true;
 const MY_PAGE_GROUPS = [111402, 111403, 111404];
 const DEBUG = true;
