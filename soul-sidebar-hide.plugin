@@ -3,7 +3,7 @@
 #!author = nono
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Soul.png
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-16
+#!date = 2026-12-17
 #!system = ios
 
 # 合并（2026-12-06 10:28，用户发来三个插件让合并）：
@@ -252,8 +252,6 @@ response if ${url} ~= /^https:\/\/activity\.soulapp\.cn\/sorcerer\/config(?:\?.*
 
 request if ${url} ~= /^https:\/\/activity\.soulapp\.cn\/commercial\/room\/resources/ then reject_dict(200)
 [Script]
-request if ${url} ~= /^https:\/\/increase-openapi\.soulapp\.cn\/increase\/sign\/(querySign|userSign)/ then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/soul-sign.js") with tag="Soul签到存头"
-cron "5 9 * * *" then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/soul-sign.js") with tag="Soul每日签到", timeout=60
 
 [Mitm]
-hostname = increase-openapi.soulapp.cn, api-user.soulapp.cn, chat-live.soulapp.cn, api-a.soulapp.cn, post.soulapp.cn, api-ucc.soulapp.cn, activity.soulapp.cn, 47.75.72.47
+hostname = api-user.soulapp.cn, chat-live.soulapp.cn, api-a.soulapp.cn, post.soulapp.cn, api-ucc.soulapp.cn, activity.soulapp.cn, 47.75.72.47
