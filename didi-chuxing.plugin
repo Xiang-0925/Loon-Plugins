@@ -4,7 +4,7 @@
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/DiDi.png
 #!tag = 去广告
 #!loon_version = 3.5.1(998)
-#!date = 2026-12-15
+#!date = 2026-12-17
 
 # 来源：https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/Didichuxing.snippet
 # （原作者：怎么肥事，更新 2026-6-13；QX snippet 格式）
@@ -85,6 +85,7 @@ DOMAIN,gwpgz.diditaxi.com.cn,REJECT
 DOMAIN,adtrack.xiaojukeji.com,REJECT
 
 [Rewrite]
+response if ${url} ~= /^https?:\/\/conf-hk\.diditaxi\.com\.cn\/homepage\//i then response.json.jq(`if (.data.disorder_cards|type)=="object" then .data.disorder_cards |= with_entries(select(.value|tostring|test("景点门票|小团游")|not)) else . end`)
 # 我的页布局：layout.order 只留 3 张卡；钱包卡 view_info 只留“优惠卡券”；删营销/会员/工具/小组件 4 个实例
 response if ${url} ~= /^https:\/\/common\.diditaxi\.com\.cn\/common\/v[5-9]\/usercenter\/layout/ then response.json.jq(`.data.layout.order |= map(select(. == "center_base_info_card" or . == "center_order_related_card" or . == "center_wallet_finance_card")) | (.data.instances.center_wallet_finance_card.data.view_info |= map(select(.title == "优惠卡券"))) | del(.data.instances.center_marketing_card, .data.instances.center_member_card, .data.instances.center_tool_card, .data.instances.center_widget_list)`)
 # 我的页卡片：删“天天领福利/金融服务/更多服务/企业服务/安全中心”；钱包卡只留“优惠券”；bottom_items 只留“省钱套餐/出行里程”
