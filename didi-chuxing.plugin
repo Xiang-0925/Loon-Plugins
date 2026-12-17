@@ -85,6 +85,7 @@ DOMAIN,gwpgz.diditaxi.com.cn,REJECT
 DOMAIN,adtrack.xiaojukeji.com,REJECT
 
 [Rewrite]
+response if ${url} ~= /^https:\/\/conf(?:-hk)?\.diditaxi\.com\.cn(?::443)?\/homepage\/v1\/(?:core|other\/fast)\/?(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if (.data? | type) == "object" then (if (.data.order_cards_list | type) == "array" then .data.order_cards_list |= map(select(. != "widget_card")) else . end) | (if (.data.order_cards | type) == "object" then del(.data.order_cards.widget_card) else . end) else . end`)
 response if ${url} ~= /^https?:\/\/conf-hk\.diditaxi\.com\.cn\/homepage\//i then response.json.jq(`if (.data.disorder_cards|type)=="object" then .data.disorder_cards |= with_entries(select(.value|tostring|test("景点门票|小团游")|not)) else . end`)
 # 我的页布局：layout.order 只留 3 张卡；钱包卡 view_info 只留“优惠卡券”；删营销/会员/工具/小组件 4 个实例
 response if ${url} ~= /^https:\/\/common\.diditaxi\.com\.cn\/common\/v[5-9]\/usercenter\/layout/ then response.json.jq(`.data.layout.order |= map(select(. == "center_base_info_card" or . == "center_order_related_card" or . == "center_wallet_finance_card" or . == "center_member_card")) | (.data.instances.center_wallet_finance_card.data.view_info |= map(select(.title == "优惠卡券"))) | del(.data.instances.center_marketing_card, .data.instances.center_tool_card, .data.instances.center_widget_list)`)
