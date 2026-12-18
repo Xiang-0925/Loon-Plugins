@@ -6,9 +6,6 @@
 #!tag = 去广告
 #!loon_version = 3.5.1(998)
 
-# 来源：https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/Didichuxing.snippet
-# （原作者：怎么肥事，更新 2026-6-13；QX snippet 格式）
-# 沿用可莉 DiDi_remove_ads 合并规则及网站版四份滴滴脚本的过滤逻辑。
 
 [Rule]
 URL-REGEX,^https://res\.xiaojukeji\.com/resapi/activity/getMulti\?,REJECT
