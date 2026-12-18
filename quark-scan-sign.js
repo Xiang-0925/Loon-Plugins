@@ -1,10 +1,16 @@
 // 夸克扫描王签到：首次点签到存请求，每天 9:00 重放
+// 只存 product=welfare_create 的 POST，避免同接口的 OPTIONS 预检和 product=filter 查询覆盖签到请求
 var KEY="quark_scan_sign_req";
 if (typeof $request!=="undefined" && $request && $request.url) {
-  var h={}; var src=$request.headers||{};
-  Object.keys(src).forEach(function(k){ if(k[0]!==":") h[k]=src[k]; });
-  $persistentStore.write(JSON.stringify({url:$request.url,method:$request.method||"POST",headers:h,body:$request.body||""}),KEY);
-  $notification.post("夸克扫描王签到","请求已保存","每天 9:00 自动签到");
+  var body=$request.body||"";
+  var isSign=false;
+  try { isSign = JSON.parse(body).product==="welfare_create"; } catch(e) {}
+  if (($request.method||"POST").toUpperCase()==="POST" && isSign) {
+    var h={}; var src=$request.headers||{};
+    Object.keys(src).forEach(function(k){ if(k[0]!==":") h[k]=src[k]; });
+    $persistentStore.write(JSON.stringify({url:$request.url,method:"POST",headers:h,body:body}),KEY);
+    $notification.post("夸克扫描王签到","请求已保存","每天 9:00 自动签到");
+  }
   $done({});
 } else {
   var raw=$persistentStore.read(KEY);
