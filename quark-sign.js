@@ -28,8 +28,9 @@ if (typeof $request !== 'undefined' && $request.url && $request.url.includes('ca
       $notification.post('夸克签到', '保存的请求坏了', '打开夸克重新点一次签到');
       $done();
     } else {
-      const attempt = (n) => $httpClient.post({ url: r.url, headers: r.headers, body: r.body, timeout: 20 }, (e, resp, d) => {
-        if (e && n < 3) { attempt(n + 1); return; }
+      // $httpClient timeout 单位是毫秒（默认 5000）；node=DIRECT 直连，不走代理节点
+      const attempt = (n) => $httpClient.post({ url: r.url, headers: r.headers, body: r.body, timeout: 15000, node: 'DIRECT' }, (e, resp, d) => {
+        if (e && n < 3) { setTimeout(() => attempt(n + 1), 2000); return; }
         try {
           const j = JSON.parse(d);
           if (j.code === 0) {
