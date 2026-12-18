@@ -1,6 +1,6 @@
 #!name = 滴滴出行 · 大陆首页 1078
 #!desc = 替换旧版和 1070 补丁。按大陆客户端标识匹配共享首页服务器，过滤首屏、异步推广、打车卡和轮播。需要复写和 MitM。
-#!author = 怎么肥事（原 QX snippet）；可莉（DiDi_remove_ads）；Loon 合并：nono
+#!author = Nono
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/DiDi.png
 #!date = 2026-12-17
 #!tag = 去广告
