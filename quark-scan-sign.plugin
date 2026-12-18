@@ -2,13 +2,11 @@
 #!desc = 每天 9:00 自动签到，首次手动签一次存请求
 #!author = Nono
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/0d/fe/52/0dfe524d-8496-b79b-fe38-f6506f581d03/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg
-#!date = 2026-12-17
+#!date = 2026-12-18
 #!tag = 签到
 
-[Rewrite]
-request if ${url} ~= /^https:\/\/scan-order\.quark\.cn\/api\/sd6hJds8SIgn\/pOcKNmTupWelFare/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/quark-scan-sign.js") with tag="QuarkScanSign-save", timeout=10, requires_body=true
-
 [Script]
+request if ${url} ~= /^https:\/\/scan-order\.quark\.cn\/api\/sd6hJds8SIgn\/pOcKNmTupWelFare/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/quark-scan-sign.js") with tag="QuarkScanSign-save", timeout=10, requires_body=true
 cron "0 9 * * *" then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/quark-scan-sign.js") with tag="QuarkScanSign", timeout=30
 
 [Mitm]
