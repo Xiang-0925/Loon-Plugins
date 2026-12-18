@@ -2,7 +2,7 @@
 #!desc = 替换旧版和 1070 补丁。按大陆客户端标识匹配共享首页服务器，过滤首屏、异步推广、打车卡和轮播。需要复写和 MitM。
 #!author = Nono
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/DiDi.png
-#!date = 2026-12-17
+#!date = 2026-12-18
 #!tag = 去广告
 #!loon_version = 3.5.1(998)
 
@@ -57,4 +57,4 @@ response if ${url} ~= /^https:\/\/poi\.map\.xiaojukeji\.com\/mapapi\/poiinfo\?pr
 response if ${url} ~= /^https:\/\/common\.diditaxi\.com\.cn\/user_common\/itineraryList\?/i then response.json.jq("del(.data.tab_nav[]?.tab_param)")
 
 [Mitm]
-hostname = common.diditaxi.com.cn, freight.xiaojukeji.com, daijia.kuaidadi.com, ct.xiaojukeji.com, res.xiaojukeji.com, conf.diditaxi.com.cn, api.udache.com, mapi.xiaojukeji.com, manhattan.webapp.xiaojukeji.com, ddpay.xiaojukeji.com, travel-alioth.xiaojukeji.com, as.xiaojukeji.com, htwkop.xiaojukeji.com, poi.map.xiaojukeji.com, conf-hk.diditaxi.com.cn, api-hk.udache.com, res-hk.xiaojukeji.com
+hostname = common.diditaxi.com.cn, freight.xiaojukeji.com, daijia.kuaidadi.com, ct.xiaojukeji.com, res.xiaojukeji.com, conf.diditaxi.com.cn, api.udache.com, mapi.xiaojukeji.com, manhattan.webapp.xiaojukeji.com, ddpay.xiaojukeji.com, travel-alioth.xiaojukeji.com, as.xiaojukeji.com, htwkop.xiaojukeji.com, htwkop-st.xiaojukeji.com, poi.map.xiaojukeji.com, conf-hk.diditaxi.com.cn, api-hk.udache.com, res-hk.xiaojukeji.com
