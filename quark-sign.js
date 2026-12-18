@@ -28,7 +28,8 @@ if (typeof $request !== 'undefined' && $request.url && $request.url.includes('ca
       $notification.post('夸克签到', '保存的请求坏了', '打开夸克重新点一次签到');
       $done();
     } else {
-      $httpClient.post({ url: r.url, headers: r.headers, body: r.body }, (e, resp, d) => {
+      const attempt = (n) => $httpClient.post({ url: r.url, headers: r.headers, body: r.body, timeout: 20 }, (e, resp, d) => {
+        if (e && n < 3) { attempt(n + 1); return; }
         try {
           const j = JSON.parse(d);
           if (j.code === 0) {
@@ -43,6 +44,7 @@ if (typeof $request !== 'undefined' && $request.url && $request.url.includes('ca
         }
         $done();
       });
+      attempt(1);
     }
   }
 }
