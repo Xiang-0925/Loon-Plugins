@@ -3,7 +3,7 @@
 #!author = nono（原去广告插件）
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ba/d0/22/bad022ff-6ee5-d912-3d4f-74069c714936/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-15
+#!date = 2026-12-18
 
 # 2026-12-11：URL-REGEX,^https://wx\.17u\.cn/flightaggreco/cheapflightapi/recommend/(weekendVacation|recommendByThemeV3),REJECT
 
@@ -118,7 +118,7 @@ response if ${url} ~= /^https:\/\/wx\.17u\.cn\/flightbffv2\/book2\/text\/tips/ t
 # 接口 POST app.ly.com/miflightapi/ts/getSearchDetail，抓包 887 验证：packingList 9 项 → 3 项（只留锁价权益/行李托运/退票保障），yxShowName 清空，里程抵现 ¥15 不动
 response if ${url} ~= /^https:\/\/app\.ly\.com\/miflightapi\/ts\/getSearchDetail/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/tongcheng-flight-insurance.js") with tag="Tongcheng-flight-insurance", timeout=10, requires_body=true
 
-cron "5 12 * * *" script-path=https://raw.githubusercontent.com/chavyleung/scripts/master/tongcheng-trip/tongcheng-trip.js, timeout=300, tag=同程旅行-签到
+cron "5 12 * * *" then script("https://raw.githubusercontent.com/chavyleung/scripts/master/tongcheng-trip/tongcheng-trip.js") with tag="同程旅行-签到", timeout=60
 
 [Mitm]
 hostname = wx.17u.cn, tcmobileapi.17usoft.com, m.17u.cn, quic-tcmapi.elong.com, tcmapiali.elong.com, tcmapitxy.elong.com, tcmapiidc1.elong.com, tcmapi.elong.com, app.ly.com, m.ly.com, app.17u.cn
