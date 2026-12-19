@@ -7,7 +7,7 @@ try {
   var d = JSON.parse($response.body || "{}");
   if (Array.isArray(d.moduleDataList)) {
     d.moduleDataList = d.moduleDataList.filter(function (m) {
-      return m && (["searcher-base","capsule-word","configs","search-cityName","searcher-tool","window-area"].indexOf(m.moduleId)>-1);
+      return m && (m.moduleId==="searcher-base"||m.moduleId==="capsule-word");
     });
     $done({body: JSON.stringify(d)});
   } else {
