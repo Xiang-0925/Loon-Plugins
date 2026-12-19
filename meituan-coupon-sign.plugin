@@ -3,7 +3,7 @@
 #!author = Nono
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/8d/a7/7a/8da77abf-ab16-05f2-9968-4664e0376795/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-85-220.png/256x256bb.jpg
 #!date = 2026-12-18
-#!tag = 签到
+#!tag = 签到脚本
 
 [Script]
 request if ${url} ~= /^https:\/\/market\.waimai\.meituan\.com\/rights\/memberLevelRights\/drawCoupon/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/meituan-coupon-sign.js") with tag="MeituanCoupon-save", timeout=10, requires_body=true
