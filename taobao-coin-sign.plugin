@@ -3,7 +3,7 @@
 #!author = Nono
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c3/c7/3a/c3c73a01-14c9-650a-1a47-98baecef9801/AppIcon-0-0-1x_U007emarketing-0-10-0-85-220.png/256x256bb.jpg
 #!date = 2026-12-18
-#!tag = 签到脚本
+#!tag = 签到
 
 [Script]
 request if ${url} ~= /^https:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.coingame\.collect\.reward/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/taobao-coin-sign.js") with tag="TaobaoCoinSign-save", timeout=10
