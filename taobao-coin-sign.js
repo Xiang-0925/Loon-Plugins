@@ -1,10 +1,10 @@
-// 淘宝淘金币签到：首次手动签存请求，每天 9:20 重放
+// 淘宝淘金币签到：首次手动签存请求，每天 8:40 重放
 var KEY="taobao_coin_sign_req";
 if (typeof $request!=="undefined" && $request && $request.url) {
   var h={}; var src=$request.headers||{};
   Object.keys(src).forEach(function(k){ if(k[0]!==":") h[k]=src[k]; });
   $persistentStore.write(JSON.stringify({url:$request.url,headers:h}),KEY);
-  $notification.post("淘宝签到","请求已保存","每天 9:20 自动签到");
+  $notification.post("淘宝签到","请求已保存","每天 8:40 自动签到");
   $done({});
 } else {
   var raw=$persistentStore.read(KEY);

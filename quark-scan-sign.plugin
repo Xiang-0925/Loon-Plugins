@@ -1,7 +1,7 @@
 #!name = 夸克扫描王签到
 #!desc = 每天 8:50 自动签到，首次手动签一次存请求
 #!author = Nono
-#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/0d/fe/52/0dfe524d-8496-b79b-fe38-f6506f581d03/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/0d/fe/52/0dfe524d-8496-b79b-fe38-f6506f581d03/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg
 #!date = 2026-12-18
 #!tag = 签到
 
