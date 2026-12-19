@@ -1,0 +1,1 @@
+try{var d=JSON.parse($response.body);if(Array.isArray(d.moduleDataList)){d.moduleDataList=d.moduleDataList.filter(function(m){return m.moduleId==="searcher-base"||m.moduleId==="capsule-word";});}$done({body:JSON.stringify(d)});}catch(e){$done({});}
