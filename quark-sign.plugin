@@ -1,7 +1,7 @@
 #!name = 夸克网盘每日签到
 #!desc = 打开夸克点一次签到存请求，之后每天 9:10 自动签到
-#!tag = 签到
-#!date = 2026-12-16
+#!tag = 签到脚本
+#!date = 2026-12-19
 
 [Script]
 request if ${url} ~= /^https:\/\/drive-member\.quark\.cn\/1\/clouddrive\/capacity\/growth\/sign/ then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/quark-sign.js") with tag="夸克签到存请求", requires_body=true
