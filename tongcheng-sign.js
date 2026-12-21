@@ -17,8 +17,9 @@ if (typeof $request !== "undefined" && $request && $request.url) {
     var headers = JSON.parse(raw);
     headers["content-type"] = "application/json";
     delete headers["content-length"]; delete headers["Content-Length"];
-    var today = new Date();
-    var day = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
+    // 同程按北京时间算签到日：洛杉矶 8:35 时北京已是次日凌晨，用本地日期会被服务器拒
+    var bj = new Date(Date.now() + 8 * 3600 * 1000);
+    var day = bj.getUTCFullYear() + "-" + String(bj.getUTCMonth() + 1).padStart(2, "0") + "-" + String(bj.getUTCDate()).padStart(2, "0");
     function post(path, body, cb) {
       $httpClient.post({ url: BASE + path, headers: headers, body: JSON.stringify(body), timeout: 15000, node: "DIRECT" }, function (e, resp, data) {
         var j = null; try { j = JSON.parse(data); } catch (err) {}
