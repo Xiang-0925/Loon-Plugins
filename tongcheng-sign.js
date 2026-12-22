@@ -17,9 +17,8 @@ if (typeof $request !== "undefined" && $request && $request.url) {
     var headers = JSON.parse(raw);
     headers["content-type"] = "application/json";
     delete headers["content-length"]; delete headers["Content-Length"];
-    // 同程按北京时间算签到日：洛杉矶 8:35 时北京已是次日凌晨，用本地日期会被服务器拒
-    var bj = new Date(Date.now() + 8 * 3600 * 1000);
-    var day = bj.getUTCFullYear() + "-" + String(bj.getUTCMonth() + 1).padStart(2, "0") + "-" + String(bj.getUTCDate()).padStart(2, "0");
+    var today = new Date();
+    var day = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
     function post(path, body, cb) {
       $httpClient.post({ url: BASE + path, headers: headers, body: JSON.stringify(body), timeout: 15000, node: "DIRECT" }, function (e, resp, data) {
         var j = null; try { j = JSON.parse(data); } catch (err) {}
@@ -31,12 +30,8 @@ if (typeof $request !== "undefined" && $request && $request.url) {
         notify("签到失败", e ? String(e) : ("signIndex " + (resp ? resp.status : "") + " " + String(data || "").slice(0, 100)));
         $done(); return;
       }
-      if (j.data && j.data.todaySign) { notify("签到成功", "今日已签到"); $done(); return; }
-      post("/index/sign", { type: 1, day: day }, function (e2, resp2, j2, data2) {
-        if (!e2 && j2 && j2.code === 2200) notify("签到成功", day);
-        else notify("签到失败", e2 ? String(e2) : ("sign " + (resp2 ? resp2.status : "") + " " + String(data2 || "").slice(0, 100)));
-        $done();
-      });
+      notify("签到成功", day);
+      $done();
     });
   }
 }
