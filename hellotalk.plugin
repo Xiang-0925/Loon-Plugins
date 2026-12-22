@@ -1,5 +1,6 @@
 #!name=HelloTalk 广告与语聊房精简 982 合并版
-#!date = 2026-12-15
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7a/f7/b3/7af7b323-77f2-4239-695c-73ffeb3f081d/AppIcon-0-0-1x_U007epad-0-1-0-0-85-220.png/256x256bb.jpg
+#!date = 2026-12-22
 #!desc=替代 981 主插件和共享广告拦截。清空语聊房活动、访客、快捷招呼，尝试关闭礼物展示。共享广告域名对所有 App 生效。需要开启复写和 MitM。
 
 [Rule]
