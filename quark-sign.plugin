@@ -1,7 +1,8 @@
 #!name = 夸克网盘每日签到
 #!desc = 打开夸克点一次签到存请求，之后每天 9:10 自动签到
 #!tag = 签到脚本
-#!date = 2026-12-19
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/02/69/e1/0269e1f4-1ace-5a2c-2067-75319a9e09fd/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/256x256bb.jpg
+#!date = 2026-12-22
 
 [Script]
 request if ${url} ~= /^https:\/\/drive-member\.quark\.cn\/1\/clouddrive\/capacity\/growth\/sign/ then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/quark-sign.js") with tag="夸克签到存请求", requires_body=true
