@@ -2,7 +2,7 @@
 #!desc = 每天 8:35 自动签到，首次打开领福利页存请求
 #!author = Nono
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ba/d0/22/bad022ff-6ee5-d912-3d4f-74069c714936/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg
-#!date = 2026-12-20
+#!date = 2026-12-22
 #!tag = 签到脚本
 
 [Script]
