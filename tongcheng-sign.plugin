@@ -2,12 +2,12 @@
 #!desc = 每天 8:35 自动签到，首次打开领福利页存完整请求
 #!author = Nono
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ba/d0/22/bad022ff-6ee5-d912-3d4f-74069c714936/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg
-#!date = 2026-12-23
+#!date = 2026-12-26
 #!tag = 签到脚本
 
 [Script]
-request if ${url} ~= /^https:\/\/app\.17u\.cn\/welfarecenter\/index\/signIndex/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/tongcheng-sign.js") with tag="TongchengSign-save", timeout=10, requires_body=true, binary_body_mode=true
-cron "35 8 * * *" then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/tongcheng-sign.js") with tag="TongchengSign", timeout=30
+request if ${url} ~= /^https:\/\/app\.17u\.cn\/welfarecenter\/index\/signIndex/i then script("https://xiang-0925.github.io/Loon-Plugins/tongcheng-sign.js") with tag="TongchengSign-save", timeout=10, requires_body=true, binary_body_mode=true
+cron "35 8 * * *" then script("https://xiang-0925.github.io/Loon-Plugins/tongcheng-sign.js") with tag="TongchengSign", timeout=30
 
 [Mitm]
 hostname = app.17u.cn

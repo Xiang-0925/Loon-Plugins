@@ -3,7 +3,7 @@
 #!author = nono
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/NeteaseNews.png
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-17
+#!date = 2026-12-26
 #!system = ios
 
 # 2026-12-05 合并：把之前分散的几个网易插件全部并进这一个，只装这一个就行。
@@ -124,8 +124,8 @@ request if ${url} ~= /^https?:\/\/gw\.m\.163\.com\/gentie-web\/api\/v\d+\/quote\
 # 过期不影响已装的，2026-12-09 之后重装需重新上传。
 
 [Script]
-request if ${url} ~= /^https?:\/\/c\.m\.163\.com\/uc\/api\/sign\/v3\/commit/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/netease-sign.js") with tag="NetEase-sign-save", requires_body=true
-cron "15 9 * * *" then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/netease-sign.js") with tag="NetEase-sign-cron"
+request if ${url} ~= /^https?:\/\/c\.m\.163\.com\/uc\/api\/sign\/v3\/commit/i then script("https://xiang-0925.github.io/Loon-Plugins/netease-sign.js") with tag="NetEase-sign-save", requires_body=true
+cron "15 9 * * *" then script("https://xiang-0925.github.io/Loon-Plugins/netease-sign.js") with tag="NetEase-sign-cron"
 response if ${url} ~= /^https:\/\/gw\.m\.163\.com\/(commons-user-config\/api\/v2\/commons\/config\/user\/global|commons-user-main\/api\/v1\/commons\/user\/profile\/(main|signTask))/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/netease-my-page.js") with tag="网易新闻我的页精简", requires_body=true
 # ===== 文章页模块隐藏（2026-12-07 抓包 864 验证）=====
 # 大家都在搜：query-search-words 回包 data.items 清空（两个热搜词没了）。
