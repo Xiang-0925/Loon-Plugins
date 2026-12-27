@@ -614,14 +614,14 @@ function cleanFuInter(obj) {
       bottomPicInfoVo: [
         {
           arrangementType: "0",
-          iconUrl: "https://img.client.10010.com/unicompure/tab_sign_unsel.png?v=2",
+          iconUrl: "https://xiang-0925.github.io/Loon-Plugins/tab_sign_unsel.png?v=2",
           indexType: "0",
           title: "签到",
           typeName: "点击前",
         },
         {
           arrangementType: "0",
-          iconUrl: "https://img.client.10010.com/unicompure/tab_sign_sel.png?v=2",
+          iconUrl: "https://xiang-0925.github.io/Loon-Plugins/tab_sign_sel.png?v=2",
           indexType: "1",
           title: "签到",
           typeName: "点击后",
@@ -638,14 +638,14 @@ function cleanFuInter(obj) {
       bottomPicInfoVo: [
         {
           arrangementType: "0",
-          iconUrl: "https://img.client.10010.com/unicompure/tab_kefu_unsel.png?v=2",
+          iconUrl: "https://xiang-0925.github.io/Loon-Plugins/tab_kefu_unsel.png?v=2",
           indexType: "0",
           title: "通通客服",
           typeName: "点击前",
         },
         {
           arrangementType: "0",
-          iconUrl: "https://img.client.10010.com/unicompure/tab_kefu_sel.png?v=2",
+          iconUrl: "https://xiang-0925.github.io/Loon-Plugins/tab_kefu_sel.png?v=2",
           indexType: "1",
           title: "通通客服",
           typeName: "点击后",
