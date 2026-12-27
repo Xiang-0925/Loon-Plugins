@@ -1,7 +1,8 @@
 #!name=中国联通 · 净化与签到
-#!desc=中国联通 App 去广告净化 + 每日多账号自动签到（Tag36 Surge 版转 Loon，未实测）
+#!desc=中国联通 App 去广告净化 + 每日多账号自动签到（Tag36 Surge 版转 Loon）
 #!author=Tag36, nono
 #!tag=去广告
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/ChinaUnicom.png
 #!loon_version=3.5.4
 #!date=2026-12-27
 
