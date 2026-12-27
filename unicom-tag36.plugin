@@ -1,0 +1,34 @@
+#!name=中国联通 · 净化与签到
+#!desc=中国联通 App 去广告净化 + 每日多账号自动签到（Tag36 Surge 版转 Loon，未实测）
+#!author=Tag36, nono
+#!tag=去广告
+#!loon_version=3.5.4
+#!date=2026-12-27
+
+[Argument]
+EnableSign=switch, true, false, tag=启用每日自动签到
+SignCapture=switch, true, false, tag=抓取签到凭证
+HideNearbyTab=switch, true, false, tag=隐藏首页附近闪送
+HideHomeTabs=switch, true, false, tag=隐藏首页购物频道栏
+HideHomeFeed=switch, true, false, tag=隐藏首页底部推荐流
+HideReminder=switch, false, true, tag=隐藏首页全部服务提醒
+HideMyDevice=switch, true, false, tag=隐藏我的设备卡片
+HideMyPoints=switch, true, false, tag=隐藏到期积分卡片
+HideMyWallet=switch, true, false, tag=隐藏我的钱包卡片
+HideMyGrid=switch, true, false, tag=隐藏我的页底部推广图标
+
+[Rule]
+DOMAIN,smartad.10010.com,REJECT
+DOMAIN,playback.newbuy.chinaunicom.cn,REJECT
+
+[Rewrite]
+request if ${url} ~= /^https:\/\/img\.client\.10010\.com\/homepopup\/index\.html/i then reject
+
+[Script]
+response if ${url} ~= /^https:\/\/(img\.client\.10010\.com\/(homejingxuan12|myinfo12)\/index\.html(\?|$)|m\.client\.10010\.com\/(mobileService\/customer\/(accountListData|getclientconfig)\.htm(\?|$)|mobileService\/activity\/homePopUpActivityNew\.htm(\?|$)|clientIndex\/api\/v1\/index\/(queryIndexCfig|queryIndexExclusiveOffers|queryOMO|queryIndexWaterfall)\/|clientIndex\/homefusion\/fuInter(\?|$)|clientIndex\/v1\/api\/(navHome|query517Active|serviceReminder)(\?|$)|mobileserviceNine\/api\/v1\/(index\/queryCfig|homeService\/getServiceHomeMarketingBits)(\?|$)|mobileserviceimportant\/customer\/querySmartServicekhd\.htm(\?|$)|getDataFromService\?.*methodType=topAdGet|search_service\/search\/searchScrollWord(\?|$)|clientMyPage\/v1\/api\/(getMyUnicomDate|newUserInfo|precisionKeyAndActivity|myPoints|aggregateFloorConfig|getDeviceInfo|myColorfulRingtone|myRecommend|copywritingAdvertisement|myWallet)(\?|$))|activity\.10010\.com\/activityRecharge2026\/pop\/queryPopInfo(\?|$))/i then script("https://xiang-0925.github.io/Loon-Plugins/unicom-ad-clean.js") with tag="Unicom-Ad-Clean", requires_body=true, timeout=30
+request if ${url} ~= /^https:\/\/img\.client\.10010\.com\/unicompure\/(save|reset|clear_sign)(\?|$)/i then script("https://xiang-0925.github.io/Loon-Plugins/unicom-ad-clean.js") with tag="Unicom-Pure-Settings", requires_body=true, timeout=10
+request if ${url} ~= /^https:\/\/(loginxx\.10010\.com\/mobileService\/onLine\.htm|act\.10010\.com\/SigninApp\/convert\/getTelephone|activity\.10010\.com\/sixPalaceGridTurntableLottery\/signin\/(getIntegral|getContinuous))(\?|$)/i then script("https://xiang-0925.github.io/Loon-Plugins/unicom-sign.js") with tag="Unicom-Sign-Capture", requires_body=true, timeout=15
+cron "15 8 * * *" then script("https://xiang-0925.github.io/Loon-Plugins/unicom-sign.js") with tag="Unicom-Sign-Task", timeout=120
+
+[Mitm]
+hostname = m.client.10010.com, img.client.10010.com, activity.10010.com, act.10010.com, loginxx.10010.com
