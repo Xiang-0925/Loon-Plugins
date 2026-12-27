@@ -248,7 +248,7 @@ function refreshOnlineBodyReqtime(bodyStr) {
 
 function httpRequest(method, options) {
   return new Promise((resolve) => {
-    const req = Object.assign({ timeout: 20, "auto-cookie": false, "full-header-mode": true }, options);
+    const req = Object.assign({ timeout: 20000, "auto-cookie": false, "full-header-mode": true }, options);
     const fn = method.toUpperCase() === "POST" ? $httpClient.post : $httpClient.get;
     fn(req, (err, resp, body) => {
       if (err) return resolve({ err: String(err), status: 0, headers: {}, body: "" });
