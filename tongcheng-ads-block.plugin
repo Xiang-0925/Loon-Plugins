@@ -3,7 +3,7 @@
 #!author = nono（原去广告插件）
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ba/d0/22/bad022ff-6ee5-d912-3d4f-74069c714936/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg
 #!loon_version=3.5.5
-#!date = 2026-12-20
+#!date = 2026-12-28
 
 # 2026-12-11：URL-REGEX,^https://wx\.17u\.cn/flightaggreco/cheapflightapi/recommend/(weekendVacation|recommendByThemeV3),REJECT
 
@@ -39,6 +39,7 @@ URL-REGEX,^https://tcmobileapi\.17usoft\.com/appindexnew/index/getindexlayoutcel
 URL-REGEX,^https://m\.17u\.cn/promotion/welfare-center/pages/home,REJECT
 URL-REGEX,^https://wx\.17u\.cn/mihawkapi/ad/info,REJECT
 URL-REGEX,^https://wx\.17u\.cn/mihawkapi/transitplay/domestic/query,REJECT
+URL-REGEX,^https://wx\.17u\.cn/mihawkapi/transitplay/query,REJECT
 URL-REGEX,^https://wx\.17u\.cn/mihawkapi/nicherec/tags,REJECT
 URL-REGEX,^https://tcmobileapi\.17usoft\.com/appcommon/native/aiBooking/,REJECT
 # 2026-12-09：机票页 AI 悬浮窗试探 = wx.17u.cn/flightbffv2/home/aiConfig（抓包 906 证实，浮窗文字“3秒帮你找到特价机票”
