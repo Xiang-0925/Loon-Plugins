@@ -1,9 +1,9 @@
 #!name = 同程旅行 去广告与酒店机票火车票精简
-#!desc = 合并去广告规则及酒店、机票、火车票首页精简规则。
+#!desc = 去广告，精简酒店、机票和火车票首页，过滤酒店 AI 红包浮窗及同一接口的推荐问题。
 #!author = nono（原去广告插件）
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ba/d0/22/bad022ff-6ee5-d912-3d4f-74069c714936/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-20
+#!date = 2026-12-28
 
 # 2026-12-11：URL-REGEX,^https://wx\.17u\.cn/flightaggreco/cheapflightapi/recommend/(weekendVacation|recommendByThemeV3),REJECT
 
@@ -74,6 +74,8 @@ response if ${url} ~= /^https:\/\/wx\.17u\.cn\/crapi\/query\/getAdImgUrlByCode/ 
 # 2026-12-08：getNewMainFlowV2 的 jq 改写已删（回包是 gzip，jq 解析不了）；改走下面 mock-response-body 回空 JSON，
 # 不再 REJECT——REJECT 让 App 反复重试（抓包 893 里 5 次），页面拖到 28 秒。回包字段照 891 真实回包结构，只留空模块。
 response if ${url} ~= /^https:\/\/.*\.elong\.com\/hotel\/getNewMainFlowV2/ then response.body.mock("json", `{"ErrorCode":0,"IsError":false,"bannerInfos":[],"primaryActionButtons":null,"memberResources":null}`, 200)
+# 酒店 AI 红包浮窗。两个域名都提供推荐问题，同一接口的其他问题也会隐藏。
+response if ${url} ~= /^https:\/\/(?:quic-tcmapi|tcmapiali)\.elong\.com(?::443)?\/hotel\/getRecommendQuestionList\/?(?:\?|$)/ && ${request.method} == "POST" then response.body.mock("json", `{"ErrorCode":0,"IsError":false,"questionList":[],"recommendQuestionList":[]}`, 200)
 # 2026-12-09：周边热门酒店 = quic-tcmapi.elong.com/hotel/searchNearbyHotel（抓包 904 证实，回包 HotelCount:10 + HotelList 10 家附近酒店）。
 # 回空列表，模块没数据就不显示。只影响详情页底部的周边酒店推荐，不影响订房。
 response if ${url} ~= /^https:\/\/.*\.elong\.com\/hotel\/searchNearbyHotel/ then response.body.mock("json", `{"ErrorCode":"","ErrorMessage":"","HotelCount":0,"HotelList":[]}`, 200)
