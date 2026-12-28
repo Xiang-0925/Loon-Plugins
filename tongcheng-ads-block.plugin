@@ -40,6 +40,7 @@ URL-REGEX,^https://m\.17u\.cn/promotion/welfare-center/pages/home,REJECT
 URL-REGEX,^https://wx\.17u\.cn/mihawkapi/ad/info,REJECT
 URL-REGEX,^https://wx\.17u\.cn/mihawkapi/transitplay/domestic/query,REJECT
 URL-REGEX,^https://wx\.17u\.cn/mihawkapi/transitplay/query,REJECT
+URL-REGEX,^https://wx\.17u\.cn/crapi/query/(queryThemeGroup|getAdByCode|ad),REJECT
 URL-REGEX,^https://wx\.17u\.cn/mihawkapi/nicherec/tags,REJECT
 URL-REGEX,^https://tcmobileapi\.17usoft\.com/appcommon/native/aiBooking/,REJECT
 # 2026-12-09：机票页 AI 悬浮窗试探 = wx.17u.cn/flightbffv2/home/aiConfig（抓包 906 证实，浮窗文字“3秒帮你找到特价机票”
