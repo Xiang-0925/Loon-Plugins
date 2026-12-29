@@ -1,12 +1,13 @@
 #!name = 拼多多去广告合并版
-#!desc = 1228 双端口版。保留首页商品和分页，隐藏个人中心推荐、开屏与直播推广。四个 IP 的 TCP 80 和 443 规则及其他 IP 规则可能影响共用地址的应用。请勿与临时版叠加。
+#!desc = 1229 百亿补贴兼容版。放行 titan.pinduoduo.com，保留首页商品和分页，过滤个人中心推荐。IP 拦截可能影响共用地址的应用，请勿与临时版叠加。
 #!author = ZenmoFeiShi, 可莉, nono, Hey-sayiwanna
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/PinDuoDuo.png
 #!loon_version=3.5.5
 #!date = 2026-12-28
 
 [Rule]
-# 1228：仅对以下四个地址的 TCP 80、443 增加拦截，适用于 Wi-Fi 和蜂窝网络。
+DOMAIN,titan.pinduoduo.com,DIRECT
+# 仅对以下四个地址的 TCP 80、443 增加拦截，适用于 Wi-Fi 和蜂窝网络。
 AND,((PROTOCOL,TCP),(DEST-PORT,443),(IP-CIDR,119.28.183.248/32)),REJECT-NO-DROP
 AND,((PROTOCOL,TCP),(DEST-PORT,443),(IP-CIDR,129.226.98.78/32)),REJECT-NO-DROP
 AND,((PROTOCOL,TCP),(DEST-PORT,80),(IP-CIDR,170.106.62.26/32)),REJECT-NO-DROP
@@ -23,7 +24,6 @@ AND,((DOMAIN-SUFFIX,yangkeduo.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN-SUFFIX,pinduoduo.net),(PROTOCOL,QUIC)),REJECT-NO-DROP
 
 # 阻断 Titan 私有长连接 / WebSocket 隧道与 IPv6 旁路域名（一律用 REJECT-NO-DROP 防 Loon 自动降级成静默丢包干等）
-DOMAIN,titan.pinduoduo.com,REJECT-NO-DROP
 DOMAIN,titan-mt.pinduoduo.com,REJECT-NO-DROP
 DOMAIN,titan.yangkeduo.com,REJECT-NO-DROP
 DOMAIN,titan-a.pinduoduo.com,REJECT-NO-DROP
