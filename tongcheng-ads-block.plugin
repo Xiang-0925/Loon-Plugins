@@ -1,9 +1,9 @@
 #!name = 同程旅行 去广告与酒店机票火车票精简
-#!desc = 精简酒店、机票、火车票和租车首页。火车票工具栏仅保留租车入口，过滤车型推荐和新客优惠，保留租车指南。
+#!desc = 精简酒店、机票、火车票和租车首页。火车票工具栏仅保留租车入口，过滤车型推荐和新客优惠，保留租车指南。里程积分页隐藏顶部轮播、五格推广和任务列表。可选进页免费签到，默认关闭。
 #!author = nono（原去广告插件）
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ba/d0/22/bad022ff-6ee5-d912-3d4f-74069c714936/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg
 #!loon_version=3.5.5
-#!date = 2026-12-28
+#!date = 2026-12-29
 
 # 2026-12-11：URL-REGEX,^https://wx\.17u\.cn/flightaggreco/cheapflightapi/recommend/(weekendVacation|recommendByThemeV3),REJECT
 
@@ -19,6 +19,7 @@
 
 [Argument]
 hide_extra = switch,true,tag=同时隐藏租车独立网页的车型推荐、保障条和标语
+mileage_sign = switch,false,tag=进入里程积分页时尝试免费签到（勿叠加其他同程签到插件）
 
 [Rule]
 URL-REGEX,^https://wx\.17u\.cn/cheapflightapi/boomerang/,REJECT
@@ -135,6 +136,11 @@ response if ${url} ~= /^https:\/\/app\.ly\.com\/miflightapi\/ts\/getSearchDetail
 # 租车首页只记时间，3 秒内每种促销响应最多处理一次。
 request if ${url} ~= /^https:\/\/wx\.17u\.cn(?::443)?\/crapi\/query\/getAdImgUrlByCode\/?(?:\?|$)/ && ${request.method} == "POST" && ${request.header['carrental-plat']} == "433" && ${request.header['User-Agent']} ~= /^Dart\//i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/tongcheng-rent-home.js") with requires_body=true, timeout=2, tag="Tongcheng-rent-Home"
 response if ${url} ~= /^https:\/\/wx\.17u\.cn(?::443)?\/crapi\/coupon\/(?:list|marketingNewCoupon)\/?(?:\?|$)/ && ${request.method} == "POST" && ${request.header['carrental-plat']} == "433" && ${request.header['User-Agent']} ~= /^Dart\//i && ${response.status} == 200 then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/tongcheng-rent-coupon.js") with requires_body=true, timeout=2, tag="Tongcheng-rent-Coupon"
+
+# 1274 只处理里程页布局。可选的 1190 免费签到与布局共用一次 HTML 处理。
+# 独立的本地路径接收页面消息，关闭开关时只返回 stop。签到日期锁与 1190 共用。
+response if ${url} ~= /^https:\/\/m\.17u\.cn\/tcnewpublic\/(?:\?|$)/ && ${response.status} == 200 then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/tongcheng-mileage-1274.js", {${mileage_sign}}) with tag="TC1274-layout", requires_body=true, timeout=5
+request if ${url} ~= /^https:\/\/m\.17u\.cn\/__tc1274\/[a-z0-9-]+$/ then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/tongcheng-mileage-1274.js", {${mileage_sign}}) with tag="TC1274-local", timeout=5
 
 [Mitm]
 hostname = wx.17u.cn, tcmobileapi.17usoft.com, m.17u.cn, quic-tcmapi.elong.com, tcmapiali.elong.com, tcmapitxy.elong.com, tcmapiidc1.elong.com, tcmapi.elong.com, app.ly.com, m.ly.com
