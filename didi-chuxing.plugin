@@ -1,11 +1,16 @@
-#!name = 滴滴出行 · 大陆首页 1078
-#!desc = 替换旧版和 1070 补丁。按大陆客户端标识匹配共享首页服务器，过滤首屏、异步推广、打车卡和轮播。需要复写和 MitM。
+#!name = 滴滴出行 · 大陆版 1278
+#!desc = 过滤大陆版首页推广、打车卡和轮播，精简「我的」、钱包及行程页。「全部服务」精简默认开启，可单独关闭。请停用独立的「滴滴 全部服务精简」、重复的旧版和 1070 补丁。需要复写和 MitM。
 #!author = Nono
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/DiDi.png
-#!date = 2026-12-18
+#!date = 2026-12-30
 #!tag = 去广告
 #!loon_version=3.5.5
 
+[Argument]
+# 隐藏旅行、车主服务、便民生活、优惠权益、公益。
+# 在「日常出行」隐藏城际拼车、包车/接送机、企业用车、导航。
+# 各分组另隐藏滴滴宠物、长辈版、滴滴搬家。保留送货和快送跑腿。
+didi_hide_groups_1278 = switch,true,tag=隐藏 5 个分组和 7 个服务入口
 
 [Rule]
 URL-REGEX,^https://res\.xiaojukeji\.com/resapi/activity/getMulti\?,REJECT
@@ -19,6 +24,8 @@ URL-REGEX,^https://res\.xiaojukeji\.com/resapi/activity/getInsActivityV2,REJECT
 URL-REGEX,^https://conf\.diditaxi\.com\.cn/ota/na/yuantu/infoList,REJECT
 
 [Rewrite]
+# 仅控制「全部服务」菜单。切换开关后，重新加载菜单生效。
+response if ${didi_hide_groups_1278} == true && ${url} ~= /^https:\/\/conf(?:-hk)?\.diditaxi\.com\.cn(?::443)?\/homepage\/v1\/nav\/more\/?(?:\?|$)/i && ${response.status} == 200 && (${url} ~= /^https:\/\/conf\.diditaxi\.com\.cn(?::443)?\//i || ${request.header['secdd-challenge']} ~= /(?:^|,)com\.xiaojukeji\.didi(?:\||$)/i || ${url} ~= /[?&]app_id=com\.xiaojukeji\.didi(?:&|$)/i) then response.json.jq(`def keep_group: if type=="object" then .category_name as $n | (["旅行","车主服务","便民生活","优惠权益","公益"]|index($n))==null else true end; def hidden_label: if type=="string" then gsub("[[:space:]　]+";"") as $s | (["滴滴宠物","长辈版","滴滴长辈版","滴滴搬家"]|index($s))!=null else false end; def keep_nav($daily): if type=="object" then .nav_id as $id | ((($daily and (["yuancheng","chartered_car","dache_company","driving"]|index($id))!=null) or (.name|hidden_label) or (.link_title|hidden_label))|not) else true end; if (try (.data.category_list|type) catch "")=="array" then .data.category_list |= map(select(keep_group) | if type=="object" and (.nav_list|type)=="array" then (.category_name=="日常出行") as $daily | (.nav_list|length) as $before | .nav_list |= map(select(keep_nav($daily))) | select($before==0 or (.nav_list|length)>0) else . end) else . end`)
 response if ${url} ~= /^https:\/\/conf\.diditaxi\.com\.cn(?::443)?\/homepage\/v\d+\/(?:core|other\/fast|other\/slow)\/?(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if type == "object" and (.data | type) == "object" then (try (["widget_card", "super_banner_card", "new_loss_banner_card", "marketing_card", "exclusive_benefit_card"] as $drop | (if (.data.order_cards_list|type)=="array" then .data.order_cards_list |= map(select(. as $k | ($drop|index($k)) == null)) else . end) | (if (.data.order_cards|type)=="object" then .data.order_cards |= with_entries(select(.key as $k | ($drop|index($k)) == null)) else . end)) catch empty) // . else . end`)
 response if ${url} ~= /^https:\/\/conf-hk\.diditaxi\.com\.cn(?::443)?\/homepage\/v\d+\/(?:core|other\/fast|other\/slow)\/?(?:\?|$)/i && ${response.status} == 200 && (${request.header['secdd-challenge']} ~= /(?:^|,)com\.xiaojukeji\.didi(?:\||$)/i || ${url} ~= /[?&]app_id=com\.xiaojukeji\.didi(?:&|$)/i) then response.json.jq(`if type == "object" and (.data | type) == "object" then (try (["widget_card", "super_banner_card", "new_loss_banner_card", "marketing_card", "exclusive_benefit_card"] as $drop | (if (.data.order_cards_list|type)=="array" then .data.order_cards_list |= map(select(. as $k | ($drop|index($k)) == null)) else . end) | (if (.data.order_cards|type)=="object" then .data.order_cards |= with_entries(select(.key as $k | ($drop|index($k)) == null)) else . end)) catch empty) // . else . end`)
 response if ${url} ~= /^https:\/\/conf\.diditaxi\.com\.cn(?::443)?\/homepage\/v\d+\/core\/?(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if type == "object" and (.data | type) == "object" then (try (if (.data.order_cards.nav_list_card.data? | type) == "array" then .data.order_cards.nav_list_card.data |= map(select(.nav_id == "dache_anycar" or .nav_id == "driverservice" or .nav_id == "bike" or .nav_id == "carmate" or .nav_id == "nav_more_v3")) else . end | if (.data.disorder_cards.top_nav_list.data.top_nav_info? | type) == "array" then .data.disorder_cards.top_nav_list.data.top_nav_info |= map(select(.name != "旅行" and .name != "车主")) else . end | (if (.data.common_params.nav_id_list? | type)=="string" and (.data.order_cards.nav_list_card.data?|type)=="array" then .data.common_params.nav_id_list = ([.data.order_cards.nav_list_card.data[].nav_id] | join(",")) else . end)) catch empty) // . else . end`)
