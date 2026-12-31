@@ -13,7 +13,8 @@
 
 
 
-# [Rewrite]/[Script] 转 Loon 3.5.1+ 新版语法，规则内容不变。
+# [Rewrite]
+request if ${url} ~= /getHotelAdvInfos/ then reject_dict(200)/[Script] 转 Loon 3.5.1+ 新版语法，规则内容不变。
 # 一条 URL-REGEX REJECT 原先误放在 [Rewrite] 段（不生效），已移回 [Rule] 段，
 # tcmobileapi 的 apphomeconfig 从此真正被拦（App 改走 wx 版，jq 能改）。
 
