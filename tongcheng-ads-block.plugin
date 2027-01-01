@@ -1,9 +1,13 @@
-#!name = 同程旅行 · 酒店机票火车票精简 1309
-#!desc = 精简酒店、机票和火车票首页，隐藏酒店 AI 红包浮窗及同一接口的推荐问题。已包含 1309，请勿重复启用独立补丁。
+#!name = 同程旅行 · 1274 + 1309 合并版
+#!desc = 精简酒店、机票、火车票、租车及里程积分页。隐藏酒店 AI 红包及同一接口的推荐问题。保留火车票工具栏的租车入口和租车指南。进页免费签到默认关闭。请勿叠加旧版及独立补丁。
 #!author = nono（原去广告插件）
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ba/d0/22/bad022ff-6ee5-d912-3d4f-74069c714936/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg
 #!loon_version=3.5.5
 #!date = 2026-12-31
+
+[Argument]
+hide_extra = switch,true,tag=同时隐藏租车独立网页的车型推荐、保障条和标语
+mileage_sign = switch,false,tag=进入里程积分页时尝试免费签到（勿叠加其他同程签到插件）
 
 [Rule]
 URL-REGEX,^https://wx\.17u\.cn/cheapflightapi/boomerang/,REJECT
@@ -19,10 +23,6 @@ URL-REGEX,^https://tcmobileapi\.17usoft\.com/content/h5/travelPlaza,REJECT
 URL-REGEX,^https://tcmobileapi\.17usoft\.com/userextend/member/myIndex/v4,REJECT
 URL-REGEX,^https://tcmobileapi\.17usoft\.com/appindexnew/index/newmemberzone,REJECT
 URL-REGEX,^https://tcmobileapi\.17usoft\.com/appindexnew/index/getindexlayoutconfig,REJECT
-# 2026-12-08：getindexlayoutcelllist 整包 REJECT（用户 16:43 改主意，要求拦截）。
-# 抓包 888 证实它回 secver 加密二进制（~5KB），首页模块（集团礼遇/机酒联订/冬季错峰/认证有礼、
-# 千元畅玩全球、V4 白金会员、泰国订房指南、秋冬爽玩6国、特价优选）都在这份二进制里，jq/脚本都改不了，
-# 只能整包拦。首页若变空白或搜索框没了，告诉我再拿掉。
 URL-REGEX,^https://tcmobileapi\.17usoft\.com/appindexnew/index/getindexlayoutcelllist,REJECT
 URL-REGEX,^https://m\.17u\.cn/promotion/welfare-center/pages/home,REJECT
 URL-REGEX,^https://wx\.17u\.cn/mihawkapi/ad/info,REJECT
@@ -32,82 +32,64 @@ URL-REGEX,^https://wx\.17u\.cn/crapi/query/(queryThemeGroup|getAdByCode|ad),REJE
 URL-REGEX,^https://wx\.17u\.cn/flightbffv2/home/banner/coupons,REJECT
 URL-REGEX,^https://wx\.17u\.cn/mihawkapi/nicherec/tags,REJECT
 URL-REGEX,^https://tcmobileapi\.17usoft\.com/appcommon/native/aiBooking/,REJECT
-# 2026-12-09：机票页 AI 悬浮窗试探 = wx.17u.cn/flightbffv2/home/aiConfig（抓包 906 证实，浮窗文字“3秒帮你找到特价机票”
-# 不在任何可读回包里，aiConfig 回 question + showType:0，是最沾边的开关）。先整包拦试试。
-# 如果悬浮窗还在，说明它是写死的原生入口，网络规则藏不掉；如果机票页 AI 搜索框没了或报错，告诉我再撤掉。
 URL-REGEX,^https://wx\.17u\.cn/flightbffv2/home/aiConfig,REJECT
 URL-REGEX,^https://tcmobileapi\.17usoft\.com/appindexnew/index/appPopup,REJECT
 URL-REGEX,^https://tcmobileapi\.17usoft\.com/userextend/member/screenPop,REJECT
 URL-REGEX,^https://tcmobileapi\.17usoft\.com/apptravelassistant/travel/findRecommendTrip,REJECT
-# 2026-12-08：拦 treasureBox（机票首页的囤货专区/机票盲盒/低价预约等推广，抓包 898 证实）。纯推广接口，拦掉不影响订票。
-# 2026-12-08：拦埋点/上报接口（抓包 895：近 100 条，占 523 条请求的约两成，全是上报，不影响功能）。
-# dune 是 APM 上报（40 条），vstlog 是访问日志/埋点（47 条），这两个域名整站都是上报，直接整域拦；
-# mlog、scenerytracelog、sentry 只拦具体路径，别的不动。
 DOMAIN-SUFFIX,dune.17usoft.com,REJECT
 DOMAIN-SUFFIX,vstlog.17usoft.com,REJECT
 URL-REGEX,^https://tcmapiidc\.elong\.com/mlog/upLoadHotelTechLog,REJECT
 URL-REGEX,^https://m\.ly\.com/scenerytracelog/trace,REJECT
 URL-REGEX,^https://rum\.17u\.cn/api/65/envelope,REJECT
-# 2026-12-08：getNewMainFlowV2 改走 [Rewrite] mock-response-body，不再 REJECT。
-# 原因：REJECT 让 App 拿不到数据会反复重试（抓包 893 里 5 次），页面拖到 28 秒。改成直接
-# 回一个空 JSON，App 一次拿到 200 就渲染（模块是空的），不用重试。搜酒店的搜索框不受影响。
-# 如果酒店页报错或空白，把这条改回 REJECT 告诉我。
 DOMAIN-SUFFIX,mp.elong.com,REJECT
 URL-REGEX,^https://tcmobileapi\.17usoft\.com/apphomeconfig/relation/app,REJECT
 
 [Rewrite]
-# 1309 仅处理酒店首页推荐问题，返回空营销位和空问题列表。
+# 1309 酒店首页。仅对两条酒店域名的推荐问题接口返回空营销位与空问题列表。
 request if ${url} ~= /^https:\/\/(?:quic-tcmapi|tcmapiali)\.elong\.com(?::443)?\/hotel\/getRecommendQuestionList\/?(?:\?|$)/i && ${request.method} == "POST" then reject(200, "{\"ErrorCode\":\"\",\"ErrorMessage\":\"\",\"IsError\":false,\"homeMarketing\":{\"pointResources\":{}},\"recommendQuestions\":[]}")
+
 response if ${url} ~= /^https:\/\/wx\.17u\.cn\/mihawkapi\/ad\/info/ then response.json.jq(`.data.advertises = []`)
 response if ${url} ~= /^https:\/\/tcmobileapi\.17usoft\.com\/content\/h5\/travelNote\/config/ then response.json.jq(`.data.videoSwitch = false`)
 response if ${url} ~= /^https:\/\/tcmobileapi\.17usoft\.com\/content\/h5\/topic\/contentGuide/ then response.json.jq(`.data.isShow = false | .data.isShowButton = false`)
 response if ${url} ~= /^https:\/\/tcmobileapi\.17usoft\.com\/appindexnew\/index\/openscreen/ then response.json.jq(`{}`)
-# 2026-12-08：getindexlayoutcelllist 的 jq '{}' 已删（对 secver 二进制不生效），改走上面 [Rule] REJECT 整包拦。
 response if ${url} ~= /^https:\/\/wx\.17u\.cn\/crapi\/query\/getAdImgUrlByCode/ then response.json.jq(`{}`)
-# 2026-12-08：getNewMainFlowV2 的 jq 改写已删（回包是 gzip，jq 解析不了）；改走下面 mock-response-body 回空 JSON，
-# 不再 REJECT——REJECT 让 App 反复重试（抓包 893 里 5 次），页面拖到 28 秒。回包字段照 891 真实回包结构，只留空模块。
 response if ${url} ~= /^https:\/\/.*\.elong\.com\/hotel\/getNewMainFlowV2/ then response.body.mock("json", `{"ErrorCode":0,"IsError":false,"bannerInfos":[],"primaryActionButtons":null,"memberResources":null}`, 200)
-# 2026-12-09：周边热门酒店 = quic-tcmapi.elong.com/hotel/searchNearbyHotel（抓包 904 证实，回包 HotelCount:10 + HotelList 10 家附近酒店）。
-# 回空列表，模块没数据就不显示。只影响详情页底部的周边酒店推荐，不影响订房。
 response if ${url} ~= /^https:\/\/.*\.elong\.com\/hotel\/searchNearbyHotel/ then response.body.mock("json", `{"ErrorCode":"","ErrorMessage":"","HotelCount":0,"HotelList":[]}`, 200)
-# 2026-12-09：AI 问一问入口试探 = m.ly.com/commonpagenode/config?key=showChatAiDes（抓包 904 回 data:"1"，即显示）。
-# 改成 "0" 试试能不能藏掉浮窗按钮。未验证——如果按钮还在，告诉我，这个接口就不是开关。
-
-# 注意：m.ly.com 需在主配置 [Mitm] hostname 里
 response if ${url} ~= /^https:\/\/m\.ly\.com\/commonpagenode\/config.*showChatAiDes/ then response.body.mock("json", `{"code":0,"msg":null,"data":"0","meta":{"cost":{"total":1}}}`, 200)
 response if ${url} ~= /^https:\/\/quic-tcmapi\.elong\.com\/hotel\/getIntlLowPrice(?:Entry|HotelPrice)(?:\?|$)/ then response.json.jq(`if (.themeFlightList | type) == "array" then .themeFlightList = [] | .activityJumpUrl = "" else . end`)
 response if ${url} ~= /^https:\/\/wx\.17u\.cn\/apphomeconfig\/relation\/app(?:\?|$)/ then response.json.jq(`(.data.configs.middleModule = {}) | (.data.tabs[0].configs.middleModule = {}) | (walk(if type == "object" and (.showOptions? | type) == "object" then .showOptions |= with_entries(if (.key == "showFlightTools" or .key == "showFlightLower" or .key == "showFlightHoliday") then .value = false else . end) else . end))`)
 response if ${url} ~= /^https:\/\/tcmobileapi\.17usoft\.com\/apphomeconfig\/relation\/app(?:\?|$)/ then response.json.jq(`(.data.configs.middleModule = {}) | (.data.tabs[0].configs.middleModule = {}) | (walk(if type == "object" and (.showOptions? | type) == "object" then .showOptions |= with_entries(if (.key == "showFlightTools" or .key == "showFlightLower" or .key == "showFlightHoliday") then .value = false else . end) else . end))`)
-# 2026-12-08：上面这条 tcmobileapi 的 jq 在抓包 898/899 里一次都没触发（Dart 客户端走 HTTP/1.1，Loon 改写不生效），
-# 但 wx 那条同样的 jq 是生效的。改成直接 REJECT tcmobileapi 这条——App 还会走 wx 那条拿配置（已清掉预订助手）。
-# 如果机票首页因此打不开或报错，告诉我，我再把这条撤掉。
-# 984 参考规则合并（2026-12-12）：双域名 apphomeconfig 开关
 response if (${url} ~= /^https?:\/\/(?:wx\.17u\.cn|tcmobileapi\.17usoft\.com)(?::[0-9]+)?\/apphomeconfig\/relation\/app\/?(?:\?|$)/i || (${request.header['Host']} ~= /^(?:wx\.17u\.cn|tcmobileapi\.17usoft\.com)(?::[0-9]+)?$/i && ${url} ~= /^https?:\/\/[^\/?#]+\/apphomeconfig\/relation\/app\/?(?:\?|$)/i)) && ${response.status} == 200 then response.json.jq("((.data, (.data.tabs[]? | select(.name? == \"机票\"))) | .configs.showOptions? | objects | (.showFlightLower, .showFlightHoliday) | select(. == true)) = false")
 response if ${url} ~= /^https:\/\/wx\.17u\.cn\/apphomeconfig\/relation\/app(?!\?|$)/ then response.json.jq(`.data.tabs[0].configs.middleModule = {}`)
-request if ${url} ~= /^https:\/\/wx\.17u\.cn\/mihawkapi\/adWelfare\/getWelfare/ then reject_dict(200)
-response if ${url} ~= /^https:\/\/wx\.17u\.cn\/trainbffapi\/trainToolsConfig(?:\?|$)/ then response.json.jq(`if (.data.configData? | type) == "object" then .data.configData |= (.main = [] | .auxiliary = []) else . end`)
+response if ${url} ~= /^https:\/\/wx\.17u\.cn\/mihawkapi\/adWelfare\/getWelfare(?:\?|$)/ then response.json.jq(`(if ((.data.obj.sceneName? // "") | contains("机票")) and ((.data | tostring) | contains("现有同程里程")) then .data = null else . end) | (if .data.obj.sceneName? == "APP-火车票人群专区" then .data = null else . end)`)
+
+# 火车票工具栏只保留服务端下发的租车网页入口，沿用原图标和跳转参数。
+response if ${url} ~= /^https:\/\/wx\.17u\.cn(?::443)?\/trainbffapi\/trainToolsConfig\/?(?:\?|$)/ && ${response.status} == 200 then response.json.jq(`if (try (.data.configData? | type) catch null) == "object" then .data.configData |= (.main = [] | .auxiliary = ([.auxiliary | arrays | .[] | objects | select(.name == "租车" and ((.href? // "") | strings | test("^https://wx[.]17u[.]cn/carrental/?([?]|$)")))] | .[:1])) else . end`)
 response if ${url} ~= /^https:\/\/wx\.17u\.cn\/trainbffapi\/trainHourCombineQuery(?:\?|$)/ then response.json.jq(`if (.data.routeList? | type) == "array" or (.data.lowPriceRouteList? | type) == "array" then .data |= (.routeList = [] | .lowPriceRouteList = [] | del(.hourReachRouteListTabUrl, .lowPriceRouteListTabUrl)) else . end`)
-# 2026-12-09：机票首页模块排序接口 displayProducts（抓包 906 证实）：iflightOWSort 里每项 {"k","out"}，out=true 即显示。
-# 特价优选 = SpecialPreferred，周末随心飞 = FunnyHoliday（2026-12-06 脚本注释已确认）。把这两项 out 改 false，区域就不渲染。
-# 注意：数据接口 recommendByThemeV3 / weekendVacation 本来就已 REJECT（抓包 906 里 18 个请求全被拦），这条只负责藏区域。
-# 2026-12-06 用 JS 脚本删清单没藏掉空壳，但脚本在这台 Loon 上常跑不起来；这条走 [Rewrite] jq，wx.17u.cn 的 jq 是证实会生效的。
-# 如果区域还在，说明空壳真是写死的，再告诉我。
 response if ${url} ~= /^https:\/\/wx\.17u\.cn\/flightbffv2\/home\/displayProducts/ then response.json.jq(`.data.iflightOWSort |= map(select(.k != "SpecialPreferred" and .k != "FunnyHoliday"))`)
-# 2026-12-10：机票预订页（book2）截图两处：出行服务 + 出行小知识（抓包 913 证实）。
-# 出行服务 = wx.17u.cn/flightbffv2/book2/sale/v2，data.productShelf 四组全是搭售：Force 贵宾厅+保险、Tile 接送机券+酒店券+保险、OtherA 虚拟权益、Voucher 优惠惊喜券。整组清掉。标题是 App 写死的，清完后若只剩空标题再告诉我。
-# 注意：优惠惊喜券也会一起没掉；预订本身（机票/价格/乘机人/联系手机）走别的接口，不受影响。如果下单页报错，告诉我，我再撤掉。
 response if ${url} ~= /^https:\/\/wx\.17u\.cn\/flightbffv2\/book2\/sale\/v2/ then response.json.jq(`.data.productShelf = {}`)
-# 出行小知识 = wx.17u.cn/flightbffv2/book2/text/tips，data.tripTips。只清 tripTips，priceTips（价格说明）不动。
 response if ${url} ~= /^https:\/\/wx\.17u\.cn\/flightbffv2\/book2\/text\/tips/ then response.json.jq(`.data.tripTips = {}`)
 
+# 租车首页的热门车型和新客标记。仅在同程 App 租车渠道移除用户分类字段。
+response if ${url} ~= /^https:\/\/wx\.17u\.cn(?::443)?\/crapi\/common\/queryUserLabel\/?(?:\?|$)/ && ${request.method} == "POST" && ${request.header['carrental-plat']} == "433" && ${request.header['User-Agent']} ~= /^Dart\//i && ${response.status} == 200 then response.json.delete("data.data.userClassLabel")
+response if ${url} ~= /^https:\/\/wx\.17u\.cn(?::443)?\/crapi\/query\/queryHotCarV2\/?(?:\?|$)/ && ${request.method} == "POST" && ${response.status} == 200 then response.json.jq(`if (try (.success == true and (.data|type) == "array" and (.data|length) > 0 and all(.data[]; (.carList|type) == "array" and has("pickupInfo") and has("returnInfo"))) catch false) then .data = [] else . end`)
+response if ${url} ~= /^http:\/\/file\.40017\.cn(?::80)?\/njfe\/carrental\/apphome\/rent-app-slogan\.png(?:\?|$)/ && ${request.method} == "GET" then response.body.mock("png", "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=", 200, true)
+
+# 共用页面仅匹配租车组件。独立页只处理首页，保留租车指南、选车和订单页面。
+response if ${url} ~= /^https:\/\/wx\.17u\.cn(?::443)?\/fapp\/app\/index\/?(?:\?|$)/ && ${request.method} == "GET" && ${response.status} == 200 && ${response.header['Content-Type']} ~= /^text\/html\b/i then response.body.replace(/<head>(?!<style id="tc-rent-home")/i, `<head><style id="tc-rent-home">.rcar-content .recommend-container[data-v-b2c8e9fe],.rcar-content .coupon-container[data-v-7d022be4],.rcar-content .brand-card-home[data-v-6627362a],.rcar-content .rcar-warpper-box>.cr-home-wrapper~:is(.coupon-container,.recommend-container,.brand-card-home){display:none!important}</style>`)
+response if ${request.method} == "GET" && ${url} ~= /^https:\/\/wx\.17u\.cn(?::443)?\/carrental\/?(?:\?|$)/ && ${response.status} == 200 && ${response.header['Content-Type']} ~= /^text\/html\b/i then response.body.replace(/<head>(?!<style id="tc-rent-h5-clean")/i, `<head><style id="tc-rent-h5-clean">.home-container>.discount-box{display:none!important}</style>`)
+response if ${hide_extra} == true && ${request.method} == "GET" && ${url} ~= /^https:\/\/wx\.17u\.cn(?::443)?\/carrental\/?(?:\?|$)/ && ${response.status} == 200 && ${response.header['Content-Type']} ~= /^text\/html\b/i then response.body.replace(/<\/head>/i, `<style id="tc-rent-h5-extra">.home-container>.recommend-container,.home-container>.brand-card,.home-container>.search-card .guide-card{display:none!important}</style></head>`)
+
 [Script]
-# 2026-12-08：删掉酒店 getNewMainFlowV2 的 [Script] 规则。抓包 889/891/892/893 四次证实它在
-# 这台 Loon 上一次都没跑起来（0 个 replace 文件），换新链接也没用；留着只会让 Loon 每次去下
-# 载/执行一个跑不起来的脚本，反而拖慢酒店页。现在酒店模块走 [Rewrite] mock-response-body 回空 JSON。
-# 机票预订页（book2）：藏保险 5 项（全球旅行险/航意航延组合险/航班意外险/航班延误险/机票行李损失险）+ 国际飞享卡5次卡 + 超惠省标题
-# 接口 POST app.ly.com/miflightapi/ts/getSearchDetail，抓包 887 验证：packingList 9 项 → 3 项（只留锁价权益/行李托运/退票保障），yxShowName 清空，里程抵现 ¥15 不动
 response if ${url} ~= /^https:\/\/app\.ly\.com\/miflightapi\/ts\/getSearchDetail/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/tongcheng-flight-insurance.js") with tag="Tongcheng-flight-insurance", timeout=10, requires_body=true
 
+# 租车首页只记时间，3 秒内每种促销响应最多处理一次。
+request if ${url} ~= /^https:\/\/wx\.17u\.cn(?::443)?\/crapi\/query\/getAdImgUrlByCode\/?(?:\?|$)/ && ${request.method} == "POST" && ${request.header['carrental-plat']} == "433" && ${request.header['User-Agent']} ~= /^Dart\//i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/tongcheng-rent-home.js") with requires_body=true, timeout=2, tag="Tongcheng-rent-Home"
+response if ${url} ~= /^https:\/\/wx\.17u\.cn(?::443)?\/crapi\/coupon\/(?:list|marketingNewCoupon)\/?(?:\?|$)/ && ${request.method} == "POST" && ${request.header['carrental-plat']} == "433" && ${request.header['User-Agent']} ~= /^Dart\//i && ${response.status} == 200 then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/tongcheng-rent-coupon.js") with requires_body=true, timeout=2, tag="Tongcheng-rent-Coupon"
+
+# 1274 只处理里程页布局。可选的 1190 免费签到与布局共用一次 HTML 处理。
+response if ${url} ~= /^https:\/\/m\.17u\.cn\/tcnewpublic\/(?:\?|$)/ && ${response.status} == 200 then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/tongcheng-mileage-1274.js", {${mileage_sign}}) with tag="TC1274-layout", requires_body=true, timeout=5
+request if ${url} ~= /^https:\/\/m\.17u\.cn\/__tc1274\/[a-z0-9-]+$/ then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/tongcheng-mileage-1274.js", {${mileage_sign}}) with tag="TC1274-local", timeout=5
 
 [Mitm]
 hostname = wx.17u.cn, tcmobileapi.17usoft.com, m.17u.cn, quic-tcmapi.elong.com, tcmapiali.elong.com, tcmapitxy.elong.com, tcmapiidc1.elong.com, tcmapi.elong.com, app.ly.com, m.ly.com
