@@ -1,8 +1,8 @@
-#!name=HelloTalk 广告与语聊房精简 982 合并版
+#!name=HelloTalk 去广告与界面精简 1267
 #!loon_version=3.5.5
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7a/f7/b3/7af7b323-77f2-4239-695c-73ffeb3f081d/AppIcon-0-0-1x_U007epad-0-1-0-0-85-220.png/256x256bb.jpg
-#!date = 2026-12-31
-#!desc=替代 981 主插件和共享广告拦截。清空语聊房活动、访客、快捷招呼，尝试关闭礼物展示。共享广告域名对所有 App 生效。需要开启复写和 MitM。
+#!date = 2026-12-28
+#!desc=过滤部分找语伴广告和动态横幅，精简语聊房与「我的」课程中心，移除工具栏配置。收藏、记事本入口可能隐藏。共享广告域名规则可能影响其他应用。请勿与旧版或单项补丁叠加。
 
 [Rule]
 # 整域拒绝已覆盖 981 中七条同域的 User-Agent 条件规则。
@@ -24,14 +24,14 @@ DOMAIN,gdl.ibl-video.site,REJECT
 # 语聊房 · 只调整已有的礼物展示开关。保留举手、麦位、音频、评论、字幕及房间状态
 ^https://api-accelerate\.hellotalk8\.com/livehub/voice_room_info/?(?:\?|$) response-body-json-jq 'if (.data? | type) == "object" then .data |= ((if (.config_info? | type) == "object" then .config_info |= with_entries(if (.key == "gift_send_show" or .key == "show_blind_box_gift") and (.value | type) == "boolean" then .value = false else . end) else . end) | (if (.req_user_info? | type) == "object" and (.req_user_info.is_show_week_card? | type) == "boolean" then .req_user_info.is_show_week_card = false else . end)) else . end'
 
-# 981 主插件复写
+# 广告配置、动态和聊天推广
 ^https://api-accelerate\.hellotalk8\.com/config-center/v2/platform/banner(?:\?|$) response-body-json-jq 'if (.data | type) == "array" then .data |= map(if (.banner? | type) == "array" then .banner = [] else . end) else . end'
 ^https://api-accelerate\.hellotalk8\.com/config-center/v1/top_menu(?:\?|$) response-body-json-jq 'if (.data.chat? | type) == "array" then .data.chat |= map(select(.title != "商城" and .title != "VIP特权指南" and .title != "超级曝光" and .title != "更多会员福利" and .title != "帖文加热" and .title != "话题广场" and .title != "周边")) else . end'
 ^https://api-accelerate\.hellotalk8\.com/virtual_product/v1/recommend/post_recommend_btn(?:\?|$) response-body-json-jq 'if .data.show_btn? == 1 then .data.show_btn = 0 else . end'
 ^https://api-accelerate\.hellotalk8\.com/education/student/course/chat_list_banner(?:\?|$) response-body-json-jq 'if (.data? | type) == "object" then .data.show = false | .data.banner = null else . end'
 ^https://api-accelerate\.hellotalk8\.com/member_privilege_center/v3/vip_trial/banner(?:\?|$) response-body-json-jq 'if (.data? | type) == "object" then .data.banner = null else . end'
 ^https://api-accelerate\.hellotalk8\.com/config-center/v1/vip_page_banner(?:\?|$) response-body-json-jq 'if (.data? | type) == "object" then .data |= (.banner_img = "" | .multi_banner_img = null | .banner_list = null | .video_cover = "" | .video_url = "") else . end'
-^https://(?:api-accelerate|api-global|api)\.hellotalk8\.com/api/login_config/business/(?:advert|rewarded_advert|ht_advert)/?(?:\?|$) reject
+request if ${url} ~= /^https:\/\/(?:api-accelerate|api-global|api)\.hellotalk8\.com(?::443)?\/api\/login_config\/business\/(?:advert|rewarded_advert|ht_advert)\/?(?:\?|$)/ then reject(204)
 ^https://(?:ali-global-cdn|ali-hk-cdn|hk-head-cdn|cdn-global|cdn-cn)\.hellotalk8\.com/prod/ad/own(?:/|\?|$) reject
 ^https://api-accelerate\.hellotalk8\.com/learn_tab/v3/chat_top(?:\?|$) response-body-json-jq 'if (.data | type) == "array" then .data |= map(select((.id | tostring) as $id | (["13","900535225","3","900844721","900304689"] | index($id)) == null)) else . end'
 ^https://api-accelerate\.hellotalk8\.com/education/lesson_tab/home(?:\?|$) response-body-json-jq 'if (.data.sections? | type) == "array" then .data.sections = [] else . end'
@@ -43,5 +43,33 @@ DOMAIN,gdl.ibl-video.site,REJECT
 ^https://adx\.mosspf\.net/bid/?(?:\?|$) response-body-json-jq 'if (.data? | type) == "array" then ["981090006","980168187","10609734-10848482","IOS_MOMENTS_250806-3001581","60018046","ca-app-pub-6456571434208110/6555467739","1965651","980168188","60018047","ca-app-pub-6456571434208110/5478744696","10609734-10435082","10609734-11861454","IOS_SEARCH_250806-6381924","1965932"] as $units | .data |= map(if type == "object" then (.unit_id? | tostring) as $key | if ((.is_success? | tostring) == "1" or .is_success? == true) and ($units | index($key)) != null then {bid_id:"",tp_bid_id:"",cur:"",price:0,cny_price:0,s_pty:0,lurl:"",nurl:"",burl:"",burl_win:"",unit_id:.unit_id,ad_source_id:.ad_source_id,nw_firm_id:.nw_firm_id,is_success:0,err_code:3002211,err_msg:"return empty",expire:0,offer_data:{},adx_mtg_mix_type:0} else . end else . end) else . end'
 ^https://api-accelerate\.hellotalk8\.com/shortflix_api/movie/(?:list/recommend|recommended)(?:\?|$) response-body-json-jq 'if (.data? | type) == "object" then (if (.data.items? | type) == "array" then .data.items = [] else . end) | (if (.data.banner_items? | type) == "array" then .data.banner_items = [] else . end) | (if (.data.show_title? | type) == "boolean" then .data.show_title = false else . end) else . end'
 
+# 找语伴竞价及独立广告过滤
+# 仅在含搜索标识的批次中将已知成功项改为无填充。保留失败项、其他产品和动态广告组。
+response if ${request.method} == "POST" && ${url} ~= /^https:\/\/adx\.mossru\.com(?::443)?\/bid\/?(?:\?|$)/ && ${response.status} == 200 then response.json.jq(`if (try (.code == 0 and (.data|type) == "array" and any(.data[]; .unit_id? == "IOS_SEARCH_250806-6381924") and (any(.data[]; .unit_id? == "IOS_MOMENTS_250806-3001581") | not)) catch false) then ["981090001","980168188","60018047","10609734-10435082","ca-app-pub-6456571434208110/5478744696","IOS_SEARCH_250806-6381924","10609734-11861454","1965932"] as $units | .data |= map(if type == "object" then (.unit_id? | tostring) as $u | if (.is_success? == 1 and ($units | index($u)) != null) then {bid_id:"",tp_bid_id:"",cur:"",price:0,cny_price:0,s_pty:0,lurl:"",nurl:"",burl:"",burl_win:"",unit_id:.unit_id,ad_source_id:.ad_source_id,nw_firm_id:.nw_firm_id,is_success:0,err_code:3002211,err_msg:"return empty",expire:0,offer_data:{},adx_mtg_mix_type:0} else . end else . end) else . end`)
+# 仅在共享服务返回指定的 HelloTalk 广告位时清空素材。
+response if ${request.method} == "POST" && ${url} ~= /^https:\/\/api\.maxesads\.com(?::443)?\/Ad\/GetUniAd\/?(?:\?|$)/ && ${response.status} == 200 then response.json.jq(`if (try (.code == 1 and .data.req_slot == "10609734-11170933" and (.data | has("ad_id"))) catch false) then .code = -6 | .msg = "Cause there is no ad" | .data = {ad_id:"",title:"",description:"",cta:"",land_url:"",req_slot:.data.req_slot,images:[],icon:{url:"",w:0,h:0},video:{url:"",data:""},display:{data:""}} else . end`)
+
+# 动态推荐顶部横幅，仅匹配另外两个 API 域名。
+response if ${request.method} == "GET" && ${url} ~= /^https:\/\/(?:api-global|api)\.hellotalk8\.com(?::443)?\/config-center\/v2\/platform\/banner\/?\?(?:[^&]*&)*position=moment(?:&|$)/ && ${response.status} == 200 then response.json.jq(`if (try (.code == 0 and (.data | type) == "array") catch false) then .data |= map(if (try (.tab == "recommend" and (.banner | type) == "array") catch false) then .banner = [] else . end) else . end`)
+
+# 启动配置中的课程标签。保留动态刷新和分页。
+response if ${request.method} == "POST" && ${url} ~= /^https:\/\/(?:api-accelerate|api-global)\.hellotalk8\.com(?::443)?\/user_register_center\/v3\/launch_config\/?(?:\?|$)/ && ${response.status} == 200 then response.json.jq(`if (try (.data.display_course_tab == 1) catch false) then .data.display_course_tab = 0 else . end`)
+
+# 「我的」会员推广和课程中心。
+# 会员促销模板。只关闭三项权益完全匹配的显示开关。
+response if ${request.method} == "GET" && ${url} ~= /^https:\/\/api-accelerate\.hellotalk8\.com(?::443)?\/config-center\/v1\/vip_promotion_page\/?(?:\?|$)/ && ${response.status} == 200 then response.json.jq(`if (try (.status == 0 and .code == 0 and (.data | type) == "array") catch false) then .data |= map(if (try ((.is_show | type) == "number" and (.template.is_show | type) == "number" and (.template.privileges | map(.Chinese) | sort) == (["搜索附近的人","解锁谁看了我","无限翻译&字幕"] | sort)) catch false) then .is_show = 0 | .template.is_show = 0 else . end) else . end`)
+# 课程中心保留响应结构，清空课程、红点和推广素材。
+response if ${request.method} == "POST" && ${url} ~= /^https:\/\/api-accelerate\.hellotalk8\.com(?::443)?\/learn_tab\/v3\/get_course_module\/?(?:\?|$)/ && ${response.status} == 200 then response.json.jq(`if (try (.status == 0 and (.data.recommend_course | type) == "array") catch false) then .data.recommend_course = [] | if (.data.promotion | type) == "object" then .data.promotion |= (if has("image") then .image = "" else . end | if has("image_goto_url") then .image_goto_url = "" else . end | if has("top_right_text") then .top_right_text = "" else . end | if has("red_dot_position") then .red_dot_position = [] else . end | if has("promotion_md5") then .promotion_md5 = "" else . end) else . end | if (.data.banner | type) == "object" then .data.banner |= (if has("enable") then .enable = false else . end | if has("image_url") then .image_url = "" else . end) else . end else . end`)
+# 独立的个人页课程横幅。
+response if ${request.method} == "POST" && ${url} ~= /^https:\/\/api-accelerate\.hellotalk8\.com(?::443)?\/education\/student\/v2\/course\/profile_banner\/?(?:\?|$)/ && ${response.status} == 200 then response.json.jq(`if (try (.status == 0 and (.data | type) == "object" and (.data.show | type) == "boolean" and (.data | has("banner"))) catch false) then .data.show = false | .data.banner = null else . end`)
+# 仅拦截课程学习记录入口，保留学习点数和历史记录。
+request if ${request.method} == "POST" && ${url} ~= /^https:\/\/api-accelerate\.hellotalk8\.com(?::443)?\/learn_tab\/v4\/profile\/learn_record\/entry\/?(?:\?|$)/ then reject(204)
+
+# 「我的」工具栏。仅移除返回的入口配置，保留其他资料字段。
+response if ${request.method} == "POST" && ${url} ~= /^https:\/\/api-accelerate\.hellotalk8\.com(?::443)?\/profile\/v2\/me\/?(?:\?|$)/ && ${response.status} == 200 then response.json.delete("data.toolbar")
+
+[Script]
+request if ${request.method} == "POST" && ${url} ~= /^https:\/\/adx-vg-req\.mossru\.com(?::443)?\/request\/?(?:\?|$)/ then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/hellotalk-partner-1256.js") with requires_body=true, timeout=3, tag="HT-Partner-1256"
+
 [Mitm]
-hostname = api-accelerate.hellotalk8.com, ali-global-cdn.hellotalk8.com, hk-head-cdn.hellotalk8.com, api.firwinds.site, net.mtgglobals.com, api.mosspf.net, api.haobird.site, creatives.irosig.io, gdl.ibl-video.site, adx.mosspf.net, api-global.hellotalk8.com, api.hellotalk8.com, ali-hk-cdn.hellotalk8.com, cdn-global.hellotalk8.com, cdn-cn.hellotalk8.com
+hostname = api-accelerate.hellotalk8.com, ali-global-cdn.hellotalk8.com, hk-head-cdn.hellotalk8.com, api.firwinds.site, net.mtgglobals.com, api.mosspf.net, api.haobird.site, creatives.irosig.io, gdl.ibl-video.site, adx.mosspf.net, api-global.hellotalk8.com, api.hellotalk8.com, ali-hk-cdn.hellotalk8.com, cdn-global.hellotalk8.com, cdn-cn.hellotalk8.com, adx.mossru.com, api.maxesads.com, adx-vg-req.mossru.com
