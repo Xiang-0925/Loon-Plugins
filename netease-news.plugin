@@ -1,5 +1,5 @@
-#!name = 网易新闻
-#!desc = 网易新闻合集：屏蔽视频流/社区接口与视频文件，隐藏直播频道，精简“我的”页，每日自动签到
+#!name = 网易新闻 1311
+#!desc = 隐藏底栏中间的「＋」，保留其他原生入口。过滤视频流、视频文件、社区和直播频道，精简「我的」及文章页，保留每日自动签到。
 #!author = nono
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/NeteaseNews.png
 #!loon_version=3.5.5
@@ -9,10 +9,7 @@
 # 2026-12-05 合并：把之前分散的几个网易插件全部并进这一个，只装这一个就行。
 #   netease-news-profile-hide.plugin（“我的”页精简）——已并入，已作废
 #   netease-news-hide-live.plugin（隐藏顶部直播频道）——已并入，已作废
-#   netease-news-hide-video-community.plugin（隐藏底部视频/社区 + 拦视频文件）
-#     ——视频文件规则已并入；tab_setting 改写也并入了，但它很可能根本不管底部栏
-#     （见下面注释），按钮不一定能靠它去掉。
-# 合并后只留这一个；另外两个旧插件可以从 Loon 里删掉。
+#   视频与社区内容过滤已合并。底栏由 1311 处理，无需叠加独立补丁。
 #
 # ===== 视频流 / 社区接口（用户 2026-12-03 提供，ChatGPT 生成）=====
 # 三条规则已用抓包核对过，都是真实请求：
@@ -22,8 +19,7 @@
 # 注意范围变化：2026-12-02 用户曾要求视频页子频道不屏蔽；
 # 这次是用户主动要求连 video-channel-list 一起拦，即视频流整个不要，
 # 子频道列表也会跟着空掉。只拦接口数据，不改配置、不动正文视频文件。
-# 这个插件只拦数据、不隐藏按钮；只用这个的话，视频/社区按钮还在，
-# 点进去是空的。
+# 视频和社区保留原生按钮，内容仍受下方规则过滤。
 #
 # 2026-12-05 抓包 745 发现的漏洞：上面三条只写了 gw.m.163.com，
 # 但 App 会走备用域名 b-gw.m.163.com 拉同一批接口——gw 被拦成 404 后，
@@ -50,13 +46,7 @@
 # 已用抓包 676 的真实回包验证过 jq 规则：68 → 66。
 # 注意：这个接口管的是顶部频道列表，不是底部标签栏。
 #
-# ===== 底部视频 / 圈子 / 社区按钮（原 hide-video-community 插件）=====
-# POST c.m.163.com/nc/gl/newsclient/ft 的 features.tab_setting 里
-# 删掉 video、discovery、community 三项，只留 publish测试一项。
-# 提醒：tab_setting 里有底部栏没有的“圈子”、却没有“首页”和“我的”，
-# 它很可能根本不是底部栏的配置，改它按钮不一定消失；四个配置接口里
-# 也没有别的底部栏开关。按钮本身如果 App 写死，网络规则去不掉，
-# 能拦住的是视频加载（上面 [Rule]）。
+# 1311 仅删除底栏的 publish 项，保留其余标签、图标和跳转。
 #
 # ===== “我的”页精简（2026-12-05 抓包 736；2026-12-07 抓包 848 复核）=====
 # 用户 06:09 说“继续执行这个”指的是这一个；当时误发成了同程 AI 预订助手
@@ -89,14 +79,14 @@ URL-REGEX,^https?://(?:b-)?gw\.m\.163\.com/nc-reader/api/v[0-9]+/easy/rec,REJECT
 DOMAIN,flv13.bn.netease.com,REJECT
 DOMAIN,flv0.bn.netease.com,REJECT
 
-# ===== [Rewrite] jq 已全部改走脚本（2026-12-07）=====
-# 原来 [Rewrite] 的 6 条 jq（顶部频道、ft 配置、热搜词、分类横幅、相关主题、消息气泡）
-# 在这台 Loon 上对网易经常不触发，逻辑已移到下面的 netease-rewrite.js 脚本里。
+# 底栏配置交给下方单条 jq 规则，避免与响应脚本重复处理。
 # 2026-12-08 补一条：大家都在搜的接口只 serving 这一个板块，直接整包回空字典，
 # 不用等脚本（脚本在抓包 877、878 里一次都没触发）。回 {} 后 App 没数据可显示，
 # 该板块直接不渲染。注意跟贴热议榜不能用这招——comments/detail 里还有全部评论，
 # 整包回空会把评论一起清掉，那个还得靠脚本只删 rankingList。
 [Rewrite]
+# 关闭居中发布按钮，保留同一配置内对个人中心功能列表和活动横幅的过滤。
+response if ${url} ~= /^https:\/\/c\.m\.163\.com(?::443)?\/nc\/gl\/newsclient\/ft\/?(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`def off: if .=="1" then "0" elif .==1 then 0 elif .==true then false else . end; def unpack(f): if type=="string" then . as $raw | (try (fromjson | . as $old | f | if .==$old then $raw else tojson end) catch $raw) elif type=="object" then f else . end; def tabs: if type=="object" and (.tab|type)=="array" then .tab |= map(select(if type=="object" then .id!="publish" else true end)) else . end; def funcs: if type=="object" then .funcList=[] else . end; if type=="object" and (.features|type)=="object" then .features |= ((if (.publish_middle_show|type)=="object" and (.publish_middle_show|has("value")) then .publish_middle_show.value |= off else . end) | (if (.tab_setting|type)=="object" and (.tab_setting|has("value")) then .tab_setting.value |= unpack(tabs) else . end) | (if (.mycenter_funclist_config|type)=="object" and (.mycenter_funclist_config|has("value")) then .mycenter_funclist_config.value |= unpack(funcs) else . end) | (if (.pc_activity_banner_1|type)=="object" then .pc_activity_banner_1.value="{}" else . end)) else . end`)
 request if ${url} ~= /^https?:\/\/gw\.m\.163\.com\/gentie-web\/api\/v\d+\/quote\/comment\/count/ then reject_dict(200)
 
 # “我的”页（2026-12-08 补 [Rewrite] 版；JS 脚本在抓包 877、878 里一次都没触发，
@@ -133,16 +123,9 @@ response if ${url} ~= /^https:\/\/gw\.m\.163\.com\/(commons-user-config\/api\/v2
 # 脚本已用 864 真实回包验过。托管在 Muse 临时存储，2026-12-09 22:20 UTC 过期；
 # 装好后 Loon 本地有缓存，过期不影响已装的，2026-12-09 之后重装需重新上传。
 response if ${url} ~= /^https:\/\/gw\.m\.163\.com\/(nc\/api\/v1\/article\/query-search-words|gentie-web\/api\/v3\/products\/.*\/app\/comments\/detail)/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/netease-article-modules.js") with tag="网易新闻文章页模块隐藏", requires_body=true
-# ===== [Rewrite] jq 改写转脚本（2026-12-07）=====
-# 原来 [Rewrite] 的 6 条 jq（顶部频道 topicsetList、ft 配置、热搜词 hot-word、
-# 分类横幅 tabList、相关主题 relatedMotifList、消息气泡 homeunreadbubble）改走这一个脚本。
-# 逻辑已用 mock 验过（频道删 2 项、ft 三处都改、热搜 4 列表清空、横幅/主题/气泡清空）。
-# 2026-12-07 14:28 修正：topicsetList 单独一条，避免复杂嵌套正则在 Loon 里匹配不到
-# （抓包 865 证实：同一条规则里 ft、hot-word、气泡触发了，topicsetList 没触发）。
-# 托管在 Muse 临时存储，2026-12-09 22:23 UTC 过期；装好后 Loon 本地有缓存，
-# 过期不影响已装的，2026-12-09 之后重装需重新上传。
+# 顶部频道、热搜词、分类横幅、相关主题与消息气泡仍由原脚本处理。
 response if ${url} ~= /^https:\/\/(?:b-)?gw\.m\.163\.com\/nc-gateway\/api\/v1\/topicset\/ios\/topicsetList/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/netease-rewrite.js") with tag="网易新闻顶部频道", requires_body=true
-response if ${url} ~= /^https:\/\/(?:(?:b-)?gw\.m\.163\.com\/(?:nc\/api\/v1\/search\/hot-word|nc-reader\/api\/v2\/category\/tabList|nc-reader\/api\/v1\/motif\/action\/relatedMotifList|nc-notify\/api\/v1\/notify\/homeunreadbubble)|c\.m\.163\.com\/nc\/gl\/newsclient\/ft)/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/netease-rewrite.js") with tag="网易新闻改写脚本", requires_body=true
+response if ${url} ~= /^https:\/\/(?:(?:b-)?gw\.m\.163\.com\/(?:nc\/api\/v1\/search\/hot-word|nc-reader\/api\/v2\/category\/tabList|nc-reader\/api\/v1\/motif\/action\/relatedMotifList|nc-notify\/api\/v1\/notify\/homeunreadbubble))/i then script("https://raw.githubusercontent.com/Xiang-0925/Loon-Plugins/main/netease-rewrite.js") with tag="网易新闻改写脚本", requires_body=true
 
 [Mitm]
 hostname = gw.m.163.com, b-gw.m.163.com, c.m.163.com
